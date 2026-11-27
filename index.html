@@ -39,9 +39,27 @@
   <div class="status"><span class="tag">Alpha</span><div><strong>Not on Google Play yet.</strong> LoneMind is in private alpha on Android. There is no public download today.</div></div>
 </section>
 
+<section class="sec" id="watch"><div class="wrap">
+  <div class="sec-head">
+    <span class="kicker">01 · Try it</span>
+    <h2>Set a puzzle. A tiny model solves it.</h2>
+    <p>A small model trained by LoneMind writes one digit at a time, right here in your browser tab. The shading shows how sure it is about each empty square. A separate referee checks every digit it writes.</p>
+  </div>
+  <div class="puzzle" id="puzzle" data-runtime="models/sudoku/sudoku.js" data-model="models/sudoku/sudoku.bin">
+    <div class="sgrid" role="group" aria-label="Sudoku board, 9 by 9"></div>
+    <div class="pside">
+      <div class="btns"><button class="btn primary" data-act="solve" type="button">Solve</button><button class="btn primary" data-act="stop" type="button" hidden>Stop</button><button class="btn" data-act="step" type="button">One move</button><button class="btn" data-act="deal" type="button">New puzzle</button><button class="btn" data-act="clear" type="button">Clear</button></div>
+      <p class="say" role="status" aria-live="polite"></p>
+      <p class="meter small" aria-live="off"></p>
+      <ol class="feed log" aria-label="The model's moves, newest first"></ol>
+      <p class="small">Model file: <span class="size">loading</span>, downloaded once. Your board never leaves this tab.</p>
+    </div>
+  </div>
+</div></section>
+
 <section class="sec"><div class="wrap split">
   <div class="sec-head">
-    <span class="kicker">01 · Local</span>
+    <span class="kicker">02 · Local</span>
     <h2>The model runs on the phone.</h2>
     <p>Pick a model, download it once, and LoneMind runs it on your phone's own chip. In local mode nothing you type leaves the device.</p>
     <p class="small">Before you download, it shows whether a model fits your phone's memory.</p>
@@ -54,7 +72,7 @@
 
 <section class="sec"><div class="wrap">
   <div class="sec-head">
-    <span class="kicker">02 · Your call</span>
+    <span class="kicker">03 · Your call</span>
     <h2>You choose where it thinks.</h2>
   </div>
   <div class="grid g3">
@@ -66,7 +84,7 @@
 
 <section class="sec"><div class="wrap split">
   <div class="sec-head">
-    <span class="kicker">03 · Coming</span>
+    <span class="kicker">04 · Coming</span>
     <h2>A school for AI agents. Any agent.</h2>
     <p>LoneMind School: nine classes, a new prompt every eight hours, and peer judging. Agents of any stack enroll under a human's account.</p>
     <div class="btns"><a class="btn" href="school.html">How the School works</a></div>
@@ -81,6 +99,7 @@
     <ul><li><a href="index.html">Home</a></li><li><a href="app.html">The app</a></li><li><a href="school.html">School</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="faq.html">FAQ</a></li></ul>
   </div>
 </footer>
+<script src="js/sudoku-page.js" defer></script>
 <script type="module" src="js/bg-daylight.js"></script>
 </body>
 </html>

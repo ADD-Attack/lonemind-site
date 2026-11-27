@@ -44,3 +44,38 @@ ol.steps li::before{background:var(--fill)}
 @media (max-width:900px){
   .veil{background:linear-gradient(180deg,rgba(240,242,245,.6) 0%,rgba(240,242,245,.86) 60%)}
 }
+
+/* Home puzzle (ticket 20261127-spider-lonemind-puzzle): a 9x9 board the model fills, with a referee feed. */
+[hidden]{display:none!important}
+.puzzle{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:40px;align-items:start;
+  background:rgba(255,255,255,.97);border:1px solid rgba(44,62,80,.2);border-radius:18px;padding:28px;box-shadow:0 1px 2px rgba(44,62,80,.06)}
+.sgrid{display:grid;grid-template-columns:repeat(9,48px);grid-template-rows:repeat(9,48px);border:2px solid #2c3e50;border-radius:6px;overflow:hidden;background:#fff;width:max-content}
+.sgrid input{width:100%;height:100%;border:0;border-right:1px solid #d5d8dc;border-bottom:1px solid #d5d8dc;margin:0;padding:0;
+  text-align:center;font:600 22px/1 var(--sans);color:#2c3e50;background:#fff;caret-color:var(--fill);border-radius:0;
+  transition:background-color .35s ease,color .2s ease}
+.sgrid input:nth-child(9n){border-right:0}
+.sgrid input:nth-child(3n):not(:nth-child(9n)){border-right:2px solid #2c3e50}
+.sgrid input:nth-child(n+19):nth-child(-n+27),.sgrid input:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid #2c3e50}
+.sgrid input:nth-child(n+73){border-bottom:0}
+.sgrid input.given{background:#e6eaef;color:#2c3e50}
+.sgrid.thinking input:not(.given):not(.model):not(.bad){background:rgba(18,116,215,calc(var(--h,0)*.34))}
+.sgrid input.model{color:#0d5daf;font-weight:500}
+.sgrid input.bad{color:#b3261e;background:rgba(179,38,30,.1);font-weight:500}
+.sgrid input.clash{background:rgba(179,38,30,.12)}
+.sgrid input.fresh{background:rgba(42,210,254,.45)}
+.sgrid input:focus{outline:2px solid var(--fill);outline-offset:-2px;position:relative}
+.pside .btns{margin:0 0 16px}
+.pside .btn{font:inherit;cursor:pointer}
+.pside .btn:disabled{opacity:.5;cursor:default}
+.say{margin:0 0 6px;font-size:17px;color:#2c3e50;min-height:3em}
+.say.ok{color:#14552f}.say.bad{color:#8c1d17}.say.warn{color:#6b4a00}
+.meter{font-family:var(--mono);margin:0 0 10px;min-height:1.5em}
+.feed{max-height:212px;overflow:auto;min-height:0;border-top:1px solid rgba(44,62,80,.12);padding-top:8px}
+.feed li.stuck{color:#6b4a00}
+.puzzle.down .sgrid{opacity:.7}
+@media (max-width:900px){
+  .puzzle{grid-template-columns:1fr;padding:18px;gap:24px}
+  .sgrid{grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:none;width:100%;max-width:440px}
+  .sgrid input{aspect-ratio:1;height:auto;font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){.sgrid input{transition:none}}
