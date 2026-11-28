@@ -6,16 +6,14 @@ var S = null, M = null;
 function post(o) { self.postMessage(o); }
 
 // Model confidence for every empty square (softmax top-1), used to shade the board while the model thinks.
-// Uses the runtime's own forward pass; if the runtime does not expose it, the page just skips the shading.
+// Uses the runtime's public scores() (display only); if the runtime does not expose it, the page just skips the shading.
 function heat(board) {
-  if (!S._forward || !S._dexp) return null;
-  var a = S.parse(board), lg = S._forward(M, a), out = new Array(81);
+  if (!S.scores) return null;
+  var sc = S.scores(M, board), a = S.parse(board), out = new Array(81);
   for (var t = 0; t < 81; t++) {
     if (a[t]) { out[t] = -1; continue; }
-    var o = t * 9, mx = -Infinity;
-    for (var d = 0; d < 9; d++) if (lg[o + d] > mx) mx = lg[o + d];
-    var z = 0; for (var e = 0; e < 9; e++) z += S._dexp(lg[o + e] - mx);
-    out[t] = 1 / z;
+    var mx = 0; for (var d = 0; d < 9; d++) if (sc[t * 9 + d] > mx) mx = sc[t * 9 + d];
+    out[t] = mx;
   }
   return out;
 }

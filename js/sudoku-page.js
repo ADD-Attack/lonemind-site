@@ -29,6 +29,7 @@
     c.value = val[i] ? String(val[i]) : '';
     c.className = kind[i];
     c.readOnly = kind[i] === 'model' || kind[i] === 'bad' || running;
+    if (kind[i] === 'bad') c.setAttribute('aria-invalid', 'true'); else c.removeAttribute('aria-invalid');
   }
   function paintAll() { for (var i = 0; i < 81; i++) paint(i); }
   function clearHeat() { for (var i = 0; i < 81; i++) cells[i].style.removeProperty('--h'); grid.classList.remove('thinking'); }
@@ -64,15 +65,16 @@
 
   // ---------- referee (independent of the model's runtime) ----------
   function referee(board, i, d) {
-    if (board[i] !== 0) return 'square already filled';
+    if (board[i] !== 0) return 'r' + (i / 9 + 1 | 0) + 'c' + (i % 9 + 1) + ' is not empty';
     var r = i / 9 | 0, c = i % 9, br = (r / 3 | 0) * 3, bc = (c / 3 | 0) * 3;
     for (var k = 0; k < 9; k++) {
-      if (board[r * 9 + k] === d) return d + ' is already in row ' + (r + 1);
-      if (board[k * 9 + c] === d) return d + ' is already in column ' + (c + 1);
-      if (board[(br + (k / 3 | 0)) * 9 + bc + k % 3] === d) return d + ' is already in its box';
+      if (board[r * 9 + k] === d) return d + ' already in row ' + (r + 1);
+      if (board[k * 9 + c] === d) return d + ' already in column ' + (c + 1);
+      if (board[(br + (k / 3 | 0)) * 9 + bc + k % 3] === d) return d + ' already in its box';
     }
     return '';
   }
+  root._referee = referee; // read by qa/page-fixtures.mjs only
 
   // ---------- deal: a random full grid, then squares emptied (the visitor can edit it after) ----------
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.random() * (i + 1) | 0, t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -88,7 +90,7 @@
   }
   function deal() {
     if (running) stop('');
-    var g = fullGrid(), order = shuffle(Array.from({ length: 81 }, function (_, i) { return i; })), keep = 34 + (Math.random() * 6 | 0);
+    var g = fullGrid(), order = shuffle(Array.from({ length: 81 }, function (_, i) { return i; })), keep = 30 + (Math.random() * 7 | 0);
     for (var i = 0; i < 81; i++) { val[i] = 0; kind[i] = ''; }
     for (var n = 0; n < keep; n++) { val[order[n]] = g[order[n]]; kind[order[n]] = 'given'; }
     clearHeat(); paintAll(); localClashes(); resetFeed();
