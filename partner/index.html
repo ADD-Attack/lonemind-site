@@ -9,9 +9,26 @@
 <!-- EMPTY SHELL. This file carries no dashboard data. Every panel is fetched at runtime
      from Supabase under the signed-in partner's session and filtered by Row-Level Security.
      The page holds only the public anon key (config.js). The service_role key never belongs here. -->
+<!-- Load speed (order 20261202-producer-dashboard-speed-front): open the connections and fetch the whole
+     module graph at once, instead of discovering it one level at a time. Hints only: if one goes stale
+     (a moved esm.sh path, a new relay address in config.js) the page still works, it just skips the head start. -->
+<link rel="preconnect" href="https://esm.sh" crossorigin>
+<link rel="preconnect" href="https://yooryjndcobgwvuopexr.supabase.co" crossorigin>
+<link rel="preconnect" href="https://abraham.tail629694.ts.net:10000" crossorigin>
+<link rel="modulepreload" href="partner.js">
+<link rel="modulepreload" href="panels/_dom.js">
+<link rel="modulepreload" href="https://esm.sh/@supabase/supabase-js@2.45.4">
+<link rel="modulepreload" href="https://esm.sh/@supabase/supabase-js@2.45.4/es2022/supabase-js.mjs">
+<link rel="modulepreload" href="https://esm.sh/@supabase/auth-js@2.65.0/es2022/auth-js.mjs">
+<link rel="modulepreload" href="https://esm.sh/@supabase/postgrest-js@1.16.1/es2022/postgrest-js.mjs">
+<link rel="modulepreload" href="https://esm.sh/@supabase/realtime-js@2.10.2/es2022/realtime-js.mjs">
+<link rel="modulepreload" href="https://esm.sh/@supabase/storage-js@2.7.0/es2022/storage-js.mjs">
+<link rel="modulepreload" href="https://esm.sh/@supabase/functions-js@2.4.1/es2022/functions-js.mjs">
+<link rel="modulepreload" href="https://esm.sh/@supabase/node-fetch@2.6.15/es2022/node-fetch.mjs">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- Fonts: not render- or script-blocking (they already swap in); the page's own CSS still is. -->
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="partner.css">
 </head>
 <body>
