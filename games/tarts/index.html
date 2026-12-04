@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seven Tarts</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../loom/fonts-inline.css">
+<style>
+html,body{margin:0;height:100%;background:#1c2630;overflow:hidden}
+body{display:grid;place-items:center}
+#stage{position:relative;overflow:hidden}
+#stage canvas{position:absolute;inset:0;display:block;outline:none}
+.back{position:absolute;left:10px;top:8px;font:500 15px "Loom Mono",monospace;color:#fff3da;background:rgba(30,18,10,.72);padding:6px 9px;text-decoration:none;z-index:2;opacity:0;pointer-events:none;transition:opacity .25s}
+.back.on,.back:focus-visible{opacity:1;pointer-events:auto}
+</style></head><body>
+<div id="stage">
+<canvas id="c" tabindex="0" aria-label="Seven Tarts, a wave-survival game. Left and Right steer the pastry wheel, Space throws flour for speed."></canvas>
+<a class="back" href="../index.html">All demos</a>
+</div>
+<script src="tarts.js"></script>
+</body></html>

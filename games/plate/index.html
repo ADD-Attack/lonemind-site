@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiet the Plate</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../loom/fonts-inline.css">
+<style>
+html,body{margin:0;height:100%;background:#0b0705;overflow:hidden}
+body{display:grid;place-items:center}
+#stage{position:relative;overflow:hidden;background:#0b0705}
+#stage canvas{position:absolute;inset:0;display:block;outline:none}
+#loading{position:absolute;inset:0;display:grid;place-content:center;gap:14px;text-align:center;color:#f6ead0;font:italic 500 22px "Loom Serif",Georgia,serif;background:#0b0705}
+#loading span{display:block;width:260px;height:3px;background:rgba(246,234,208,.18)}#loading i{display:block;height:100%;width:0;background:#f2c25a;transition:width .2s}
+.back{position:absolute;right:12px;bottom:10px;font:500 15px "Loom Mono",monospace;color:#f6ead0;background:rgba(8,18,14,.7);padding:6px 9px;text-decoration:none;z-index:2;opacity:0;pointer-events:none;transition:opacity .25s}
+.back.on,.back:focus-visible{opacity:1;pointer-events:auto}
+</style></head><body>
+<div id="stage">
+<canvas id="gl"></canvas>
+<canvas id="hud" tabindex="0" aria-label="Quiet the Plate, a turn-based battle. Left and Right choose an action, Enter plays it."></canvas>
+<div id="loading"><b>Tuning the room</b><span><i></i></span></div>
+<a class="back" href="../index.html">All demos</a>
+</div>
+<script src="models/room.js"></script>
+<script src="models/plate.anim.js"></script>
+<script src="models/sand.anim.js"></script>
+<script src="models/odile.anim.js"></script>
+<script src="models/teodor.anim.js"></script>
+<script src="models/wren.anim.js"></script>
+<script src="plate.js"></script>
+</body></html>
