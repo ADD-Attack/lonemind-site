@@ -40,7 +40,7 @@
     if (kind[i] === 'model' || kind[i] === 'bad') clearModelDigits();
     val[i] = ch ? +ch : 0; kind[i] = ch ? 'given' : '';
     paint(i); localClashes(); resetFeed();
-    setSay(ready ? 'Your board. Press Solve and the model takes it from here.' : sayLoad, '');
+    if (ready) setSay('Your board. Press Solve and the model takes it from here.', ''); else sayWait();
   });
   grid.addEventListener('keydown', function (e) {
     var i = +e.target.dataset.i, k = e.key, j = -1;
@@ -94,13 +94,13 @@
     for (var i = 0; i < 81; i++) { val[i] = 0; kind[i] = ''; }
     for (var n = 0; n < keep; n++) { val[order[n]] = g[order[n]]; kind[order[n]] = 'given'; }
     clearHeat(); paintAll(); localClashes(); resetFeed();
-    setSay(ready ? 'A fresh puzzle with ' + keep + ' digits. Edit any square, or press Solve.' : sayLoad, '');
+    if (ready) setSay('A fresh puzzle with ' + keep + ' digits. Edit any square, or press Solve.', ''); else sayWait();
   }
   function clearBoard() {
     if (running) stop('');
     for (var i = 0; i < 81; i++) { val[i] = 0; kind[i] = ''; }
     clearHeat(); paintAll(); localClashes(); resetFeed();
-    setSay('Empty board. Type digits 1 to 9 to set your own puzzle.', '');
+    if (downMsg) sayWait(); else setSay('Empty board. Type digits 1 to 9 to set your own puzzle.', '');
   }
 
   // ---------- feed and status ----------
@@ -120,12 +120,15 @@
   // ---------- the model ----------
   var worker = null, ready = false, running = false, seq = 0, waiting = null, timer = 0;
   var sayLoad = 'Loading the model into your browser…';
+  var downMsg = ''; // set once loading fails; editing the board must never hide it
+  function sayWait() { setSay(downMsg || sayLoad, downMsg ? 'bad' : ''); }
   function fail(msg) {
     ready = false; running = false; setButtons(); clearHeat();
     if (worker) { worker.terminate(); worker = null; }
     root.classList.add('down');
     root.querySelector('.size').textContent = 'not loaded';
-    setSay('The model is not available right now: ' + msg + '. Nothing here is replayed or faked, so no moves appear until it loads. Reload the page to try again.', 'bad');
+    downMsg = 'The model is not available right now: ' + msg + '. Nothing here is replayed or faked, so no moves appear until it loads. Reload the page to try again.';
+    sayWait();
   }
   function start() {
     try { worker = new Worker('js/sudoku-worker.js'); } catch (e) { fail('this browser would not start a worker (' + e.message + ')'); return; }
