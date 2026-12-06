@@ -1,5 +1,6 @@
 /* LoneMind main page, colour direction A "Daylight" (ticket 20261127-spider-lonemind-home-daylight).
-   Loaded by index.html only, after css/site.css; css/site.css and every other page are unchanged.
+   Loaded by index.html and app.html (since ticket 20261206-spider-lonemind-ai-page-bundle, when the puzzle moved there),
+   after css/site.css; css/site.css and every other page are unchanged.
    Values from palettes/a-daylight.css (ticket 20261127-spider-lonemind-palettes), the partner's SaaS sheet:
    ground #F0F2F5, cards #FFFFFF, ink #2C3E50, accent #1274D7 (fills) / #0D5DAF (as text), borders #95A5A6,
    ok #1B7A43, bad #B3261E. The sheet's two orange swatches are left out on purpose. */
@@ -71,11 +72,17 @@ ol.steps li::before{background:var(--fill)}
 .say.ok{color:#14552f}.say.bad{color:#8c1d17}.say.warn{color:#6b4a00}
 .meter{font-family:var(--mono);margin:0 0 10px;min-height:1.5em}
 .feed{max-height:212px;overflow:auto;min-height:0;border-top:1px solid rgba(44,62,80,.12);padding-top:8px}
-.feed li.stuck{color:#6b4a00}
+.feed li.stuck,.feed li.note{color:#6b4a00}
+/* weight mesh beside the board (ticket 20261206-spider-lonemind-ai-page-bundle, register 1206) */
+.mesh{margin:0 0 16px;padding:10px 12px 8px;border:1px solid rgba(44,62,80,.14);border-radius:10px;background:#f7f9fb;transition:background-color .3s ease,border-color .3s ease}
+.mesh canvas{display:block;width:100%;height:120px}
+.mesh figcaption{display:flex;justify-content:space-between;gap:10px;margin-top:4px;font-size:13px;line-height:1.35;color:#4a5968}
+.mesh figcaption span:nth-child(2){text-align:center}
+.mesh[data-state=lit]{background:#eef6fe;border-color:rgba(18,116,215,.45)}
 .puzzle.down .sgrid{opacity:.7}
 @media (max-width:900px){
   .puzzle{grid-template-columns:1fr;padding:18px;gap:24px}
   .sgrid{grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:none;width:100%;max-width:440px;justify-self:center}
   .sgrid input{aspect-ratio:1;height:auto;font-size:19px}
 }
-@media (prefers-reduced-motion:reduce){.sgrid input{transition:none}}
+@media (prefers-reduced-motion:reduce){.sgrid input,.mesh{transition:none}}

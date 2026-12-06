@@ -1,4 +1,5 @@
-/* LoneMind home puzzle: page side (ticket 20261127-spider-lonemind-puzzle).
+/* LoneMind puzzle exhibit: page side (ticket 20261127-spider-lonemind-puzzle; moved to app.html, no-refusal and
+   weight mesh added by ticket 20261206-spider-lonemind-ai-page-bundle).
    The visitor sets or deals a Sudoku. The model (in js/sudoku-worker.js) writes one digit per move.
    A referee on this page, sharing no code with the model's runtime, marks every digit legal or illegal.
    If the model cannot load or stops answering, the page says so. There is no replay and no fallback solver. */
@@ -9,7 +10,7 @@
   var grid = root.querySelector('.sgrid'), feed = root.querySelector('.feed'), say = root.querySelector('.say'),
       bSolve = root.querySelector('[data-act=solve]'), bStep = root.querySelector('[data-act=step]'),
       bDeal = root.querySelector('[data-act=deal]'), bClear = root.querySelector('[data-act=clear]'),
-      bStop = root.querySelector('[data-act=stop]'), meter = root.querySelector('.meter');
+      bStop = root.querySelector('[data-act=stop]'), bGuess = root.querySelector('[data-act=guess]'), meter = root.querySelector('.meter');
   var RUNTIME = root.getAttribute('data-runtime'), MODEL = root.getAttribute('data-model');
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var MOVE_TIMEOUT = 10000, PACE = reduce ? 60 : 380;
@@ -105,7 +106,7 @@
 
   // ---------- feed and status ----------
   var moves = 0, illegal = 0, msSum = 0;
-  function resetFeed() { feed.innerHTML = ''; moves = 0; illegal = 0; msSum = 0; meter.textContent = ''; }
+  function resetFeed() { feed.innerHTML = ''; moves = 0; illegal = 0; msSum = 0; meter.textContent = ''; if (stuckNow) { stuckNow = false; setButtons(); } }
   function addFeed(text, cls) {
     var li = document.createElement('li'); li.textContent = text; if (cls) li.className = cls;
     feed.insertBefore(li, feed.firstChild);
@@ -115,9 +116,86 @@
   function setButtons() {
     bSolve.disabled = !ready || running; bStep.disabled = !ready || running;
     bStop.hidden = !running; bSolve.hidden = running;
+    bGuess.hidden = running || !ready || !stuckNow;
+    meshSet(running);
+  }
+
+  // ---------- weight mesh (register 1206): the model's own weights, lit while it thinks ----------
+  // Geometry and link strengths come from the worker (read from the loaded model file). Lit = a move is being
+  // worked out (running); rest = idle. Input nodes brighten with how many squares hold that symbol; the digit
+  // node the model just wrote flashes. Reduced motion: no travelling wave, a steady lit state instead.
+  var meshFig = root.querySelector('.mesh'), meshCv = meshFig && meshFig.querySelector('canvas'), MESH = null,
+      meshLit = 0, meshOn = false, meshRaf = 0, meshT0 = 0, outFlash = new Float64Array(9), meshW = 0, meshH = 0, meshDpr = 1;
+  function meshInit(mm) {
+    if (!meshCv || !mm) return;
+    MESH = mm; meshFig.hidden = false; meshSize(); meshDraw(performance.now());
+    if (window.ResizeObserver) new ResizeObserver(function () { meshSize(); meshDraw(performance.now()); }).observe(meshCv);
+  }
+  function meshSize() {
+    var r = meshCv.getBoundingClientRect(); meshDpr = Math.min(window.devicePixelRatio || 1, 2);
+    meshW = Math.max(1, r.width); meshH = Math.max(1, r.height);
+    meshCv.width = Math.round(meshW * meshDpr); meshCv.height = Math.round(meshH * meshDpr);
+  }
+  function meshSet(on) {
+    if (!meshFig) return;
+    meshFig.setAttribute('data-state', on ? 'lit' : 'rest');
+    if (on === meshOn) return;
+    meshOn = on; if (on) meshT0 = performance.now();
+    if (!MESH) return;
+    if (!meshRaf) meshRaf = requestAnimationFrame(meshTick);
+  }
+  function meshPulse(digit) { if (digit >= 1 && digit <= 9) { outFlash[digit - 1] = 1; if (MESH && !meshRaf) meshRaf = requestAnimationFrame(meshTick); } }
+  var meshLast = 0;
+  function meshTick(t) {
+    meshRaf = 0;
+    var dt = meshLast ? Math.min(100, t - meshLast) : 16; meshLast = t;
+    var target = meshOn ? 1 : 0;
+    meshLit = reduce ? target : meshLit + (target - meshLit) * Math.min(1, dt / 160);
+    if (Math.abs(meshLit - target) < 0.01) meshLit = target;
+    var flashing = false;
+    for (var i = 0; i < 9; i++) { outFlash[i] = reduce ? 0 : Math.max(0, outFlash[i] - dt / 900); if (outFlash[i] > 0) flashing = true; }
+    meshDraw(t);
+    if (meshOn && !reduce || meshLit !== target || flashing) meshRaf = requestAnimationFrame(meshTick); else meshLast = 0;
+  }
+  function meshDraw(t) {
+    if (!MESH) return;
+    var g = meshCv.getContext('2d'), cols = MESH.cols, nC = cols.length, W = meshW, H = meshH, px = 8, py = 9;
+    g.setTransform(meshDpr, 0, 0, meshDpr, 0, 0); g.clearRect(0, 0, W, H);
+    function X(c) { return px + (W - 2 * px) * c / (nC - 1); }
+    function Y(c, k) { var n = cols[c].n, span = (H - 2 * py) * (n > 7 ? 1 : 0.78); return H / 2 - span / 2 + span * (n === 1 ? 0.5 : k / (n - 1)); }
+    // travelling front: one pass across the network every 1.1 s while lit
+    var p = reduce ? -99 : ((t - meshT0) / 1100 % 1) * (nC + 3) - 2;
+    var count = new Array(10).fill(0); for (var q = 0; q < 81; q++) count[val[q]]++;
+    for (var j = 0; j < nC - 1; j++) {
+      var L = MESH.links[j], a = cols[j].n, b = cols[j + 1].n, d = j + 0.5 - p;
+      var e = meshLit * (reduce ? 0.75 : 0.3 + 0.7 * Math.exp(-d * d / 3));
+      for (var u = 0; u < a; u++) for (var v = 0; v < b; v++) {
+        var s = L[u * b + v]; if (s < 0.18) continue;
+        var s2 = s * s, al = 0.05 + 0.2 * s2 + e * (0.1 + 0.6 * s2);
+        g.strokeStyle = e > 0.02 ? 'rgba(18,116,215,' + al.toFixed(3) + ')' : 'rgba(44,62,80,' + al.toFixed(3) + ')';
+        g.lineWidth = 0.6 + s2 * (0.6 + e);
+        g.beginPath(); g.moveTo(X(j), Y(j, u)); g.lineTo(X(j + 1), Y(j + 1, v)); g.stroke();
+      }
+    }
+    for (var c = 0; c < nC; c++) {
+      var dc = c - p, ec = meshLit * (reduce ? 0.75 : 0.3 + 0.7 * Math.exp(-dc * dc / 3));
+      for (var k = 0; k < cols[c].n; k++) {
+        var x = X(c), y = Y(c, k), glow = ec;
+        if (cols[c].k === 'in') glow = Math.max(glow * 0.6, meshLit * Math.min(1, count[k] / 12));
+        if (cols[c].k === 'out') glow = Math.max(glow, outFlash[k]);
+        if (glow > 0.05) {
+          g.fillStyle = 'rgba(42,210,254,' + (0.35 * glow).toFixed(3) + ')';
+          g.beginPath(); g.arc(x, y, 2 + 5 * glow, 0, 6.2832); g.fill();
+        }
+        g.fillStyle = glow > 0.05 ? 'rgb(18,116,215)' : '#7f8c8d';
+        g.beginPath(); g.arc(x, y, cols[c].k === 'in' || cols[c].k === 'out' ? 2.3 : 1.9, 0, 6.2832); g.fill();
+      }
+    }
   }
 
   // ---------- the model ----------
+  // force: this run writes the model's best guess even below its own confidence bar (after it said it was stuck)
+  var stuckNow = false, force = false;
   var worker = null, ready = false, running = false, seq = 0, waiting = null, timer = 0;
   var sayLoad = 'Loading the model into your browser…';
   var downMsg = ''; // set once loading fails; editing the board must never hide it
@@ -131,12 +209,13 @@
     sayWait();
   }
   function start() {
-    try { worker = new Worker('js/sudoku-worker.js'); } catch (e) { fail('this browser would not start a worker (' + e.message + ')'); return; }
+    try { worker = new Worker('js/sudoku-worker.js?v=20261206'); } catch (e) { fail('this browser would not start a worker (' + e.message + ')'); return; }
     worker.onerror = function (e) { fail('the model stopped with an error (' + (e.message || 'unknown') + ')'); };
     worker.onmessage = function (ev) {
       var m = ev.data;
       if (m.op === 'ready') {
         ready = true; root.classList.remove('down'); setButtons();
+        meshInit(m.mesh);
         root.querySelector('.size').textContent = (m.bytes / 1024).toFixed(0) + ' KB';
         setSay('Model loaded: ' + (m.bytes / 1024).toFixed(0) + ' KB, running in this tab. Press Solve.', 'ok');
       } else if (m.op === 'fail') fail(m.error);
@@ -152,19 +231,29 @@
     worker.postMessage(msg);
   }
   function stop(text) {
-    running = false; waiting = null; clearTimeout(timer); clearHeat(); setButtons(); paintAll();
+    running = false; waiting = null; clearTimeout(timer); clearHeat(); setButtons(); paintAll(); localClashes();
     if (text) setSay(text, '');
   }
 
-  function begin(oneStep) {
+  function begin(oneStep, forceRun) {
     if (!ready || running) return;
-    running = true; setButtons(); paintAll();
+    force = !!forceRun; stuckNow = false;
+    running = true; setButtons(); paintAll(); localClashes(); // keep the visitor's clashing digits marked while the model runs on them
     if (!feed.children.length || !moves) resetFeed();
+    // Partner order (register 1205): no refusal. The starting-board check is read only to tell the visitor
+    // what kind of board this is; whatever it says, the model runs (a full board simply has no move to make).
     ask({ op: 'check', board: boardString() }, function (m) {
       if (!running) return;
       if (m.op === 'error') return fail(m.error);
-      if (!m.res.ok) { stop(''); setSay('The model will not start on this board: ' + m.res.error + '.', 'bad'); return; }
-      setSay(oneStep ? 'One move…' : 'Solving. The shading shows how sure the model is about each empty square.', '');
+      var res = m.res;
+      if (val.indexOf(0) < 0) { stop(''); setSay('The board is full, so there is no square left for the model to write in.', 'warn'); return; }
+      if (!res.ok) {
+        // the runtime's wording for a capped search ends "so the board is not accepted"; here it is accepted, so that clause goes
+        var note = String(res.error).replace(/,? so the board is not accepted\.?$/, '');
+        if (!moves) addFeed('board · ' + note, 'note');
+        setSay('Heads up, ' + note + '. The model runs on it anyway: watch what it does.', 'warn');
+      } else setSay(oneStep ? 'One move…' : 'Solving. The shading shows how sure the model is about each empty square.', '');
+      if (force) setSay('Guessing past its bar: the model writes its best guess for each square, however unsure, and the referee judges every one.', 'warn');
       step(oneStep);
     });
   }
@@ -177,9 +266,11 @@
       var r = m.res;
       if (m.heat) { grid.classList.add('thinking'); for (var i = 0; i < 81; i++) if (m.heat[i] >= 0) cells[i].style.setProperty('--h', m.heat[i].toFixed(3)); else cells[i].style.removeProperty('--h'); }
       if (r.done) { finish(); return; }
-      if (r.stuck) {
-        addFeed('stuck · ' + r.reason, 'stuck'); stop('');
-        setSay('The model stopped and said why: ' + r.reason + '. ' + summary(), 'warn'); return;
+      if (r.stuck && force && r.cell != null) {
+        r = { move: 'r' + ((r.cell / 9 | 0) + 1) + 'c' + (r.cell % 9 + 1) + '=' + r.digit, cell: r.cell, digit: r.digit, conf: r.conf, guess: true };
+      } else if (r.stuck) {
+        addFeed('stuck · ' + r.reason, 'stuck'); stuckNow = true; stop('');
+        setSay('The model stopped and said why: ' + r.reason + '. ' + summary() + ' Press Guess anyway to make it write its best guess and keep going.', 'warn'); return;
       }
       setTimeout(function () {
         if (!running) return;
@@ -187,8 +278,9 @@
         val[r.cell] = r.digit; kind[r.cell] = why ? 'bad' : 'model';
         moves++; msSum += m.ms; if (why) illegal++;
         paint(r.cell); cells[r.cell].classList.add('fresh');
+        meshPulse(r.digit);
         (function (c) { setTimeout(function () { c.classList.remove('fresh'); }, 700); })(cells[r.cell]);
-        addFeed(r.move.replace('=', ' = ') + ' · ' + Math.round(r.conf * 100) + '% sure · ' + (why ? 'illegal: ' + why : 'legal'), why ? 'no' : 'ok');
+        addFeed(r.move.replace('=', ' = ') + ' · ' + Math.round(r.conf * 100) + '% sure · ' + (r.guess ? 'below its bar · ' : '') + (why ? 'illegal: ' + why : 'legal'), why ? 'no' : 'ok');
         meter.textContent = moves + ' moves · ' + illegal + ' illegal · ' + Math.round(msSum / moves) + ' ms a move';
         if (val.indexOf(0) < 0) { finish(); return; }
         if (once) { stop(''); setSay('One move made. Step again, or press Solve to let it run.', ''); return; }
@@ -207,6 +299,7 @@
 
   bSolve.addEventListener('click', function () { begin(false); });
   bStep.addEventListener('click', function () { begin(true); });
+  bGuess.addEventListener('click', function () { begin(false, true); });
   bStop.addEventListener('click', function () { stop('Stopped. Press Solve to carry on from here.'); });
   bDeal.addEventListener('click', deal);
   bClear.addEventListener('click', clearBoard);

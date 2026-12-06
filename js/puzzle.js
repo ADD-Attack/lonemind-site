@@ -1,7 +1,7 @@
 // Puzzle demo: a real 4x4 solver + checker that runs in this browser.
 // It illustrates the loop (rules -> state -> solve -> check). It is not LoneMind itself.
 (function () {
-  var root = document.getElementById('puzzle');
+  var root = document.getElementById('loop-demo');
   if (!root) return;
   var board = root.querySelector('.board');
   var log = root.querySelector('.log');
