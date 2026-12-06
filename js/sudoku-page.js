@@ -1,5 +1,6 @@
 /* LoneMind puzzle exhibit: page side (ticket 20261127-spider-lonemind-puzzle; moved to app.html, no-refusal and
-   weight mesh added by ticket 20261206-spider-lonemind-ai-page-bundle).
+   weight mesh added by ticket 20261206-spider-lonemind-ai-page-bundle; chips and cloud mesh by
+   ticket 20261206-partner-app-html-gui-makeover).
    The visitor sets or deals a Sudoku. The model (in js/sudoku-worker.js) writes one digit per move.
    A referee on this page, sharing no code with the model's runtime, marks every digit legal or illegal.
    If the model cannot load or stops answering, the page says so. There is no replay and no fallback solver. */
@@ -32,7 +33,17 @@
     c.readOnly = kind[i] === 'model' || kind[i] === 'bad' || running;
     if (kind[i] === 'bad') c.setAttribute('aria-invalid', 'true'); else c.removeAttribute('aria-invalid');
   }
-  function paintAll() { for (var i = 0; i < 81; i++) paint(i); }
+  function paintAll() { for (var i = 0; i < 81; i++) paint(i); chips(); }
+  // live chips under the board and in the model card (ticket 20261206-partner-app-html-gui-makeover)
+  var givChip = root.querySelector('[data-givens] span'), refChip = root.querySelector('[data-ref]');
+  function chips() {
+    var g = 0; for (var i = 0; i < 81; i++) if (kind[i] === 'given') g++;
+    if (givChip) givChip.textContent = 'Givens: ' + g + '/81';
+    if (refChip) {
+      refChip.lastChild.textContent = illegal ? 'referee: ' + illegal + ' illegal' : 'referee checked';
+      refChip.classList.toggle('has-bad', illegal > 0);
+    }
+  }
   function clearHeat() { for (var i = 0; i < 81; i++) cells[i].style.removeProperty('--h'); grid.classList.remove('thinking'); }
 
   grid.addEventListener('input', function (e) {
@@ -40,7 +51,7 @@
     if (running) stop('Stopped: you changed the board.');
     if (kind[i] === 'model' || kind[i] === 'bad') clearModelDigits();
     val[i] = ch ? +ch : 0; kind[i] = ch ? 'given' : '';
-    paint(i); localClashes(); resetFeed();
+    paint(i); localClashes(); resetFeed(); chips();
     if (ready) setSay('Your board. Press Solve and the model takes it from here.', ''); else sayWait();
   });
   grid.addEventListener('keydown', function (e) {
@@ -106,7 +117,7 @@
 
   // ---------- feed and status ----------
   var moves = 0, illegal = 0, msSum = 0;
-  function resetFeed() { feed.innerHTML = ''; moves = 0; illegal = 0; msSum = 0; meter.textContent = ''; if (stuckNow) { stuckNow = false; setButtons(); } }
+  function resetFeed() { feed.innerHTML = ''; moves = 0; illegal = 0; msSum = 0; meter.textContent = ''; chips(); if (stuckNow) { stuckNow = false; setButtons(); } }
   function addFeed(text, cls) {
     var li = document.createElement('li'); li.textContent = text; if (cls) li.className = cls;
     feed.insertBefore(li, feed.firstChild);
@@ -130,7 +141,9 @@
     if (!meshCv || !mm) return;
     MESH = mm; meshFig.hidden = false; meshSize(); meshDraw(performance.now());
     var cap = meshFig.querySelector('[data-layers]'); // the layer count is read from the loaded model, never typed in
-    if (cap && mm.layers) cap.textContent = 'The model\u2019s weights, ' + mm.layers + ' layers, lit while it thinks';
+    if (cap && mm.layers) cap.textContent = 'Its real weights, ' + mm.layers + ' layers, lit while it thinks';
+    var pe = root.querySelector('[data-params]'); if (pe && mm.params) pe.textContent = Number(mm.params).toLocaleString('en-US');
+    meshLayout();
     if (window.ResizeObserver) new ResizeObserver(function () { meshSize(); meshDraw(performance.now()); }).observe(meshCv);
   }
   function meshSize() {
@@ -159,38 +172,58 @@
     meshDraw(t);
     if (meshOn && !reduce || meshLit !== target || flashing) meshRaf = requestAnimationFrame(meshTick); else meshLast = 0;
   }
+  // Cloud layout (concept look): each layer stays a column, left = board in, right = digit out, but the nodes sit
+  // inside an elliptical envelope with a small fixed jitter, so the real network reads as a cloud. Positions are
+  // fractions of the canvas; links and strengths are still the model's own.
+  var POS = null;
+  function meshLayout() {
+    var cols = MESH.cols, nC = cols.length, rx = 0.46, ry = 0.46; POS = [];
+    function jit(c, k, s) { var h = Math.sin((c + 1) * 127.1 + (k + 1) * 311.7 + s * 74.7) * 43758.5453; return h - Math.floor(h) - 0.5; }
+    for (var c = 0; c < nC; c++) {
+      var n = cols[c].n, x0 = 0.5 + (c / (nC - 1) - 0.5) * 2 * rx * 0.94, e = (x0 - 0.5) / rx, hy = Math.max(0.14, ry * Math.sqrt(Math.max(0, 1 - e * e))), col = [];
+      for (var k = 0; k < n; k++) {
+        var f = n === 1 ? 0.5 : k / (n - 1), mid = c > 0 && c < nC - 1;
+        col.push([x0 + (mid ? jit(c, k, 1) * 0.07 : 0), 0.5 + (f - 0.5) * 2 * hy * 0.92 + (mid ? jit(c, k, 2) * 0.11 : 0)]);
+      }
+      POS.push(col);
+    }
+  }
   function meshDraw(t) {
     if (!MESH) return;
-    var g = meshCv.getContext('2d'), cols = MESH.cols, nC = cols.length, W = meshW, H = meshH, px = 8, py = 9;
+    if (!POS) meshLayout();
+    var g = meshCv.getContext('2d'), cols = MESH.cols, nC = cols.length, W = meshW, H = meshH;
     g.setTransform(meshDpr, 0, 0, meshDpr, 0, 0); g.clearRect(0, 0, W, H);
-    function X(c) { return px + (W - 2 * px) * c / (nC - 1); }
-    function Y(c, k) { var n = cols[c].n, span = (H - 2 * py) * (n > 7 ? 1 : 0.78); return H / 2 - span / 2 + span * (n === 1 ? 0.5 : k / (n - 1)); }
+    function X(c, k) { return POS[c][k][0] * W; }
+    function Y(c, k) { return POS[c][k][1] * H; }
     // travelling front: one pass across the network every 1.1 s while lit
     var p = reduce ? -99 : ((t - meshT0) / 1100 % 1) * (nC + 3) - 2;
     var count = new Array(10).fill(0); for (var q = 0; q < 81; q++) count[val[q]]++;
+    g.lineCap = 'round';
     for (var j = 0; j < nC - 1; j++) {
       var L = MESH.links[j], a = cols[j].n, b = cols[j + 1].n, d = j + 0.5 - p;
       var e = meshLit * (reduce ? 0.75 : 0.3 + 0.7 * Math.exp(-d * d / 3));
       for (var u = 0; u < a; u++) for (var v = 0; v < b; v++) {
-        var s = L[u * b + v]; if (s < 0.18) continue;
-        var s2 = s * s, al = 0.05 + 0.2 * s2 + e * (0.1 + 0.6 * s2);
-        g.strokeStyle = e > 0.02 ? 'rgba(18,116,215,' + al.toFixed(3) + ')' : 'rgba(44,62,80,' + al.toFixed(3) + ')';
-        g.lineWidth = 0.6 + s2 * (0.6 + e);
-        g.beginPath(); g.moveTo(X(j), Y(j, u)); g.lineTo(X(j + 1), Y(j + 1, v)); g.stroke();
+        var s = L[u * b + v]; if (s < 0.6) continue;
+        var s2 = s * s, al = 0.05 + 0.16 * s2 + e * (0.1 + 0.55 * s2), warm = (u + v + j) % 3 !== 0;
+        g.strokeStyle = e > 0.02 ? (warm ? 'rgba(226,128,52,' : 'rgba(69,114,194,') + al.toFixed(3) + ')' : 'rgba(96,88,80,' + al.toFixed(3) + ')';
+        g.lineWidth = 0.5 + s2 * (0.5 + 0.8 * e);
+        g.beginPath(); g.moveTo(X(j, u), Y(j, u)); g.lineTo(X(j + 1, v), Y(j + 1, v)); g.stroke();
       }
     }
     for (var c = 0; c < nC; c++) {
       var dc = c - p, ec = meshLit * (reduce ? 0.75 : 0.3 + 0.7 * Math.exp(-dc * dc / 3));
       for (var k = 0; k < cols[c].n; k++) {
-        var x = X(c), y = Y(c, k), glow = ec;
+        var x = X(c, k), y = Y(c, k), glow = ec, edge = cols[c].k === 'in' || cols[c].k === 'out', warmN = (c * 7 + k * 3) % 4 === 0;
         if (cols[c].k === 'in') glow = Math.max(glow * 0.6, meshLit * Math.min(1, count[k] / 12));
         if (cols[c].k === 'out') glow = Math.max(glow, outFlash[k]);
+        var rgb = warmN || cols[c].k === 'out' && outFlash[k] > 0.05 ? '239,138,60' : '69,114,194';
         if (glow > 0.05) {
-          g.fillStyle = 'rgba(42,210,254,' + (0.35 * glow).toFixed(3) + ')';
-          g.beginPath(); g.arc(x, y, 2 + 5 * glow, 0, 6.2832); g.fill();
+          var R = 3 + 8 * glow, gr = g.createRadialGradient(x, y, 0, x, y, R);
+          gr.addColorStop(0, 'rgba(' + rgb + ',' + (0.45 * glow).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(' + rgb + ',0)');
+          g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, 6.2832); g.fill();
         }
-        g.fillStyle = glow > 0.05 ? 'rgb(18,116,215)' : '#7f8c8d';
-        g.beginPath(); g.arc(x, y, cols[c].k === 'in' || cols[c].k === 'out' ? 2.3 : 1.9, 0, 6.2832); g.fill();
+        g.fillStyle = glow > 0.05 ? 'rgb(' + rgb + ')' : warmN ? 'rgba(226,128,52,.75)' : (c + k) % 3 === 0 ? 'rgba(69,114,194,.8)' : (edge ? '#4f5870' : '#7d8496');
+        g.beginPath(); g.arc(x, y, edge ? 2.5 : 1.9, 0, 6.2832); g.fill();
       }
     }
   }
@@ -285,6 +318,7 @@
         meshPulse(r.digit);
         (function (c) { setTimeout(function () { c.classList.remove('fresh'); }, 700); })(cells[r.cell]);
         addFeed(r.move.replace('=', ' = ') + ' · ' + Math.round(r.conf * 100) + '% sure · ' + (r.guess ? 'below its bar · ' : '') + (why ? 'illegal: ' + why : 'legal'), why ? 'no' : 'ok');
+        chips();
         meter.textContent = moves + ' moves · ' + illegal + ' illegal · ' + Math.round(msSum / moves) + ' ms a move';
         if (val.indexOf(0) < 0) { finish(); return; }
         if (once) { stop(''); setSay('One move made. Step again, or press Solve to let it run.', ''); return; }

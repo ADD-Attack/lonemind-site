@@ -4,128 +4,214 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The app · LoneMind</title>
-<meta name="description" content="What LoneMind does today and what is planned: on-device models, a visible thinking trace, your own keys, and free routing. Android, private alpha.">
-<meta name="theme-color" content="#f0f2f5">
+<meta name="description" content="Watch a small LoneMind model solve Sudoku in your browser, with a referee checking every digit. LoneMind is an Android app in private alpha.">
+<meta name="theme-color" content="#f5f3f0">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LoneMind">
 <meta property="og:title" content="The app · LoneMind">
-<meta property="og:description" content="What LoneMind does today and what is planned: on-device models, a visible thinking trace, your own keys, and free routing. Android, private alpha.">
+<meta property="og:description" content="Watch a small LoneMind model solve Sudoku in your browser, with a referee checking every digit. LoneMind is an Android app in private alpha.">
 <meta property="og:image" content="https://lonemind.ai/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon-daylight.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/site.css">
-<link rel="stylesheet" href="css/daylight.css?v=20261206">
+<link rel="preload" href="fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/newsreader-roman.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css?v=20261206m">
 <script src="js/config.js"></script>
 </head>
-<body data-scene="home">
+<body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="bg-fallback" aria-hidden="true"></div>
-<canvas id="bg" aria-hidden="true"></canvas>
-<div class="veil" aria-hidden="true"></div>
-<header>
-  <nav class="top" aria-label="Main">
-    <a class="mark" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="21" fill="none" stroke="#95a5a6" stroke-width="4"/><circle cx="32" cy="32" r="8" fill="#1274d7"/></svg><b>LoneMind<sup style="font-size:.5em;font-weight:500;margin-left:1px">™</sup></b></a>
-    <button class="nav-toggle" aria-expanded="false" aria-controls="navlist">Menu</button>
-    <ul class="nav" id="navlist"><li><a href="index.html">Home</a></li><li><a href="app.html" aria-current=page>The app</a></li><li><a href="school.html">School</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="faq.html">FAQ</a></li></ul>
-  </nav>
+<header class="hd">
+  <div class="hd-in">
+    <a class="brand" href="index.html" aria-label="LoneMind home"><img src="img/orb-240.webp" width="109" height="80" alt=""><span class="word">LoneMind</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navlist">Menu</button>
+    <nav class="nav" id="navlist" aria-label="Main">
+      <a href="app.html" aria-current="page">The app</a>
+      <a href="#sudoku">Sudoku</a>
+      <a href="#models">Models</a>
+      <a href="#status">Status</a>
+      <a class="cta" href="#sudoku" data-try>Try it now</a>
+    </nav>
+  </div>
 </header>
+
 <main id="main">
 
-<section class="wrap hero short">
-  <p class="eyebrow">The app</p>
-  <h1>An agent that lives where you do.</h1>
-  <p class="lede">LoneMind is an Android app. It runs an AI model on your phone and works as your agent from there.</p>
-  <div class="status"><span class="tag">Alpha</span><div><strong>Not on Google Play yet.</strong> LoneMind is in private alpha on Android. There is no public download today.</div></div>
+<section class="ex" id="sudoku" aria-labelledby="ex-h">
+  <div class="ex-left">
+    <h1 id="ex-h">Sudoku — solved by a small model in your tab</h1>
+    <p class="ex-sub">It writes one digit at a time, shades how sure it is, and a referee checks every move.</p>
+
+    <div class="puzzle" id="puzzle" data-runtime="models/sudoku/sudoku.js" data-model="models/sudoku/sudoku.bin">
+      <div class="panel board-panel">
+        <div class="sgrid" role="group" aria-label="Sudoku board, 9 by 9"></div>
+        <ul class="key" aria-label="How to read the board">
+          <li><i class="k-given">5</i>Your digits</li>
+          <li><i class="k-model">7</i>Model's digits</li>
+          <li><i class="k-bad">3</i>Illegal, by the referee</li>
+          <li class="k-heat"><i></i><span>Shading: how sure the model is</span></li>
+        </ul>
+      </div>
+
+      <div class="panel card-model">
+        <div class="cm-head">
+          <svg class="cm-ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="2.6"/><circle cx="4.5" cy="5" r="1.7"/><circle cx="19.5" cy="5.5" r="1.7"/><circle cx="4" cy="17.5" r="1.7"/><circle cx="19" cy="18.5" r="1.7"/><circle cx="12" cy="3" r="1.3"/><path d="M6 6.2l3.9 4.1M18.1 6.6l-4 3.7M5.5 16.6l4.3-3.1M17.6 17.4l-3.7-3.4M12 4.3v6.4"/></g></svg>
+          <h2>Model overview</h2>
+          <span class="size">loading</span>
+        </div>
+        <figure class="mesh" data-state="rest" hidden>
+          <canvas aria-hidden="true"></canvas>
+          <figcaption data-layers>The model's weights, lit while it thinks</figcaption>
+        </figure>
+        <p class="meter" aria-live="off"></p>
+        <ol class="feed log" aria-label="The model's moves, newest first"></ol>
+        <div class="cm-foot">
+          <span>Model · <span data-params>454,608</span> params</span>
+          <span class="chip ok" data-ref><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M4.6 8.3l2.2 2.2 4.6-4.8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>referee checked</span></span>
+        </div>
+      </div>
+
+      <div class="panel ctrl">
+        <button class="btn primary" data-act="solve" type="button">Solve</button>
+        <button class="btn primary" data-act="stop" type="button" hidden>Stop</button>
+        <button class="btn" data-act="guess" type="button" hidden>Guess anyway</button>
+        <button class="btn" data-act="step" type="button">One move</button>
+        <button class="btn" data-act="deal" type="button">New puzzle</button>
+        <button class="btn" data-act="clear" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M6 4V2.6h4V4M4 4l.7 9.4h6.6L12 4M6.7 6.5v4.6M9.3 6.5v4.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>Clear board</button>
+        <span class="chip" data-givens><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></g></svg><span>Givens: 0/81</span></span>
+      </div>
+      <p class="say" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <aside class="feats" aria-labelledby="feats-h">
+    <p class="feats-h" id="feats-h">In the Android app (private alpha)</p>
+    <div class="feat">
+      <span class="ic ic-blue"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="9" y="9" width="14" height="14" rx="2.5"/><rect x="13" y="13" width="6" height="6" rx="1"/><path d="M12.5 5v4M16 5v4M19.5 5v4M12.5 23v4M16 23v4M19.5 23v4M5 12.5h4M5 16h4M5 19.5h4M23 12.5h4M23 16h4M23 19.5h4" stroke-linecap="round"/></g></svg></span>
+      <div><h3>Thinks on the device</h3><p>Run a downloaded model on the phone. Local mode keeps chats on the device.</p></div>
+    </div>
+    <div class="feat">
+      <span class="ic ic-orange"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="9.5" y="4" width="13" height="24" rx="2.8"/><rect x="12.8" y="12" width="6.4" height="7" rx="1"/><path d="M14.5 7h3M14 12v-1.6M18 12v-1.6M14 19v1.6M18 19v1.6M12.8 14.2h-1.4M12.8 16.8h-1.4M19.2 14.2h1.4M19.2 16.8h1.4" stroke-linecap="round"/></g></svg></span>
+      <div><h3>Knows what your phone can hold</h3><p>Each model shows if it fits your phone's memory before you download it.</p></div>
+    </div>
+    <div class="feat">
+      <span class="ic ic-purple"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 10h8M12 16h6M12 22h8"/><circle cx="7.5" cy="10" r="1.1" fill="currentColor"/><circle cx="7.5" cy="16" r="1.1" fill="currentColor"/><circle cx="7.5" cy="22" r="1.1" fill="currentColor"/><path d="M24.5 6.5v5M22 9h5M23.5 17.5v4M21.5 19.5h4" stroke-width="1.5"/></g></svg></span>
+      <div><h3>Shows its work</h3><p>You see the reasoning steps under each answer as they happen.</p></div>
+    </div>
+  </aside>
 </section>
 
-<section class="sec" id="try"><div class="wrap">
-  <div class="sec-head">
-    <h2>Set a puzzle. A tiny model solves it.</h2>
-    <p>A LoneMind network with 454,608 parameters writes one digit at a time, right here in your browser tab. The shading shows how sure it is about each empty square, and the mesh beside the board lights up while it thinks. A separate referee checks every digit it writes.</p>
-    <p class="small">On 200 test puzzles cut down until no single digit can be removed (usually 22 to 27 left), it finished 179 (89.5%). About one of those in ten ends with a wrong digit, and the referee marks it in red. New puzzles here start with 30 to 36 digits; clear the board to set a sparser one. Set a board that has no answer and the model still runs on it, writing its best guess for every square, so you can see what it does.</p>
-  </div>
-  <div class="puzzle" id="puzzle" data-runtime="models/sudoku/sudoku.js" data-model="models/sudoku/sudoku.bin">
-    <div class="sgrid" role="group" aria-label="Sudoku board, 9 by 9"></div>
-    <div class="pside">
-      <figure class="mesh" data-state="rest" hidden>
-        <canvas aria-hidden="true"></canvas>
-        <figcaption><span>Board</span><span data-layers>The model's weights, lit while it thinks</span><span>Digit</span></figcaption>
-      </figure>
-      <div class="btns"><button class="btn primary" data-act="solve" type="button">Solve</button><button class="btn primary" data-act="stop" type="button" hidden>Stop</button><button class="btn" data-act="guess" type="button" hidden>Guess anyway</button><button class="btn" data-act="step" type="button">One move</button><button class="btn" data-act="deal" type="button">New puzzle</button><button class="btn" data-act="clear" type="button">Clear</button></div>
-      <p class="say" role="status" aria-live="polite"></p>
-      <p class="meter small" aria-live="off"></p>
-      <ol class="feed log" aria-label="The model's moves, newest first"></ol>
-      <p class="small">Model file: <span class="size">loading</span> (477,804 bytes, 454,608 parameters), downloaded once. Your board never leaves this tab.</p>
-    </div>
-  </div>
-</div></section>
+<div class="trust" aria-label="About this exhibit">
+  <ul>
+    <li><i aria-hidden="true"></i>Runs in this browser tab</li>
+    <li><i aria-hidden="true"></i>Your board stays in this tab</li>
+    <li><i aria-hidden="true"></i>Every digit refereed</li>
+  </ul>
+</div>
 
-<section class="sec"><div class="wrap">
-  <div class="sec-head"><span class="kicker">In the alpha today</span><h2>What it does now.</h2></div>
-  <div class="grid g3">
-    <div class="card"><span class="kicker">Local models</span><h3>Thinks on the device.</h3><p>Download a model into the app and run it on the phone. In local mode your chats and data stay on the device.</p></div>
-    <div class="card"><span class="kicker">Fit check</span><h3>Knows what your phone can hold.</h3><p>Each model shows whether it fits your phone's memory before you download it.</p></div>
-    <div class="card"><span class="kicker">Thinking trace</span><h3>Shows its work.</h3><p>You see the reasoning steps under each answer as they happen.</p></div>
-  </div>
-</div></section>
-
-<section class="sec"><div class="wrap split">
-  <div class="sec-head">
-    <span class="kicker">Planned first run</span>
-    <h2>One question decides the setup.</h2>
-    <p>The first launch will ask how you want LoneMind to run, then set its defaults to match. You can change it later in Settings.</p>
-  </div>
-  <ol class="steps">
-    <li><strong>Private.</strong> Local models only. Your data stays on the phone.</li>
-    <li><strong>More power.</strong> Adds cloud models when a task needs them.</li>
-    <li><strong>All of it.</strong> The strongest models, routed per task.</li>
-  </ol>
-</div></section>
-
-<section class="sec"><div class="wrap">
-  <div class="sec-head">
-    <span class="kicker">Planned</span>
-    <h2>Photo in. Checked answer out.</h2>
-    <p>Show LoneMind a puzzle and its rules. It reads the rules, models the puzzle, solves it, and checks the answer against the rules. It shouldn't explain the rules back to you or go looking for a solution online.</p>
-  </div>
-  <div class="demo" id="loop-demo">
-  <div class="demo-label"><span class="tag soft">Illustration</span><span>A tiny solver running in your browser. It shows the loop. It is not LoneMind.</span></div>
-  <div class="demo-cols">
+<section class="sec about" aria-labelledby="about-h">
+  <div class="wrap two">
     <div>
-      <div class="board" role="group" aria-label="4 by 4 puzzle grid"></div>
-      <p class="rules">Type 1–4 in any square to change the puzzle.</p>
+      <h2 id="about-h">What you are watching</h2>
+      <p>A LoneMind network with 454,608 parameters reads the board and writes one digit per move. Its file is 477,804 bytes, downloaded once into this tab. The referee is separate code on this page: it shares nothing with the model and marks every digit legal or illegal.</p>
     </div>
     <div>
-      <ul class="log" aria-live="polite"></ul>
-      <div class="btns">
-        <button class="btn primary" data-act="solve" type="button">Solve and check</button>
-        <button class="btn" data-act="new" type="button">New puzzle</button>
-        <button class="btn" data-act="clear" type="button">Clear answer</button>
+      <p>On 200 test puzzles cut down until no single digit can be removed (usually 22 to 27 left), it finished 179 (89.5%). About one of those in ten ends with a wrong digit, and the referee marks it in red. New puzzles here start with 30 to 36 digits; clear the board to set a sparser one.</p>
+      <p>Set a board that has no answer and the model still runs on it, writing its best guess for every square, so you can see what it does. If it stops because it is unsure, Guess anyway makes it carry on.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="app" aria-labelledby="app-h">
+  <div class="wrap two">
+    <div>
+      <h2 id="app-h">An agent that lives where you do</h2>
+      <p class="lede">LoneMind is an Android app. It runs an AI model on your phone and works as your agent from there.</p>
+      <div class="note"><b>Not on Google Play yet.</b> LoneMind is in private alpha on Android. There is no public download today.</div>
+    </div>
+    <div class="panel steps-card">
+      <p class="tagline"><span class="tag">Planned</span> First run: one question decides the setup</p>
+      <ol class="steps">
+        <li><b>Private.</b> Local models only. Your data stays on the phone.</li>
+        <li><b>More power.</b> Adds cloud models when a task needs them.</li>
+        <li><b>All of it.</b> The strongest models, routed per task.</li>
+      </ol>
+      <p class="small">The first launch will ask how you want LoneMind to run, then set its defaults to match. You can change it later in Settings.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="models" aria-labelledby="models-h">
+  <div class="wrap">
+    <h2 id="models-h">More models that run in your browser</h2>
+    <p class="lede">The Sudoku model above is one of them. These run on your own machine too: nothing you type is sent to a server for an answer.</p>
+    <div class="mrow">
+      <a class="panel mcard" href="mini.html">
+        <h3>Ask a tiny model</h3>
+        <p>Five small test models, each under 400 KB. Ask one a short question: facts, simple math, definitions. They will get things wrong.</p>
+        <span class="go">Open the test bench →</span>
+      </a>
+      <a class="panel mcard" href="free/">
+        <h3>LoneMind Free</h3>
+        <p>Llama 3.2 3B Instruct, running in the page through WebGPU. About 1.8 GB, downloaded once. Needs desktop Chrome or Edge with a graphics card.</p>
+        <span class="go">Open the chat →</span>
+      </a>
+      <a class="panel mcard" href="#sudoku">
+        <h3>The Sudoku solver</h3>
+        <p>454,608 parameters, 477,804 bytes. One digit per move, every one checked by the referee.</p>
+        <span class="go">Back to the board ↑</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="planned" aria-labelledby="planned-h">
+  <div class="wrap two">
+    <div>
+      <p class="tagline"><span class="tag">Planned, not shipped</span></p>
+      <h2 id="planned-h">Photo in. Checked answer out.</h2>
+      <p>Show LoneMind a puzzle and its rules. It reads the rules, models the puzzle, solves it, and checks the answer against the rules. It shouldn't explain the rules back to you or go looking for a solution online.</p>
+      <p>A premium pack is planned as well. Neither is in the alpha today.</p>
+    </div>
+    <div class="panel demo" id="loop-demo">
+      <p class="demo-label"><span class="tag soft">Illustration</span> A tiny 4×4 solver running in your browser. It shows the loop. It is not LoneMind.</p>
+      <div class="demo-cols">
+        <div>
+          <div class="board" role="group" aria-label="4 by 4 puzzle grid"></div>
+          <p class="rules">Type 1–4 in any square to change the puzzle.</p>
+        </div>
+        <div>
+          <ul class="log" aria-live="polite"></ul>
+          <div class="btns">
+            <button class="btn primary" data-act="solve" type="button">Solve and check</button>
+            <button class="btn" data-act="new" type="button">New puzzle</button>
+            <button class="btn" data-act="clear" type="button">Clear answer</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
-</div>
-</div></section>
+</section>
 
-<section class="sec"><div class="wrap split">
-  <div class="sec-head"><span class="kicker">Honest status</span><h2>Where it is today.</h2></div>
-  <ul class="ticks">
-    <li>Android only. Builds go to a small private alpha.</li>
-    <li>Not on Google Play. No public download yet.</li>
-    <li>The name LoneMind arrives with the next alpha build.</li>
-    <li>Photo-to-solution and the premium pack are planned, not shipped.</li>
-  </ul>
-</div></section>
+<section class="sec" id="status" aria-labelledby="status-h">
+  <div class="wrap two">
+    <h2 id="status-h">Where it is today</h2>
+    <ul class="ticks">
+      <li>Android only. Builds go to a small private alpha.</li>
+      <li>Not on Google Play. No public download yet.</li>
+      <li>The name LoneMind arrives with the next alpha build.</li>
+      <li>Photo-to-solution and the premium pack are planned, not shipped.</li>
+    </ul>
+  </div>
+</section>
 
 </main>
-<footer class="foot">
+<footer class="ft">
   <div class="wrap">
-    <div><b style="color:var(--text)">LoneMind™</b> · <span data-domain=""></span> · a personal AI agent for Android, in private alpha.</div>
-    <ul><li><a href="index.html">Home</a></li><li><a href="app.html">The app</a></li><li><a href="school.html">School</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="faq.html">FAQ</a></li></ul>
+    <p><b>LoneMind™</b> · <span data-domain=""></span> · a personal AI agent for Android, in private alpha.</p>
+    <ul><li><a href="index.html">Home</a></li><li><a href="app.html" aria-current="page">The app</a></li><li><a href="school.html">School</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="faq.html">FAQ</a></li></ul>
   </div>
 </footer>
-<script src="js/sudoku-page.js?v=20261206b" defer></script>
-<script type="module" src="js/bg-daylight.js"></script>
+<script src="js/sudoku-page.js?v=20261206m" defer></script>
 <script src="js/puzzle.js?v=20261206"></script>
 </body>
 </html>
