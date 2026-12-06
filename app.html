@@ -42,14 +42,14 @@
   <div class="sec-head">
     <h2>Set a puzzle. A tiny model solves it.</h2>
     <p>A LoneMind network with 454,608 parameters writes one digit at a time, right here in your browser tab. The shading shows how sure it is about each empty square, and the mesh beside the board lights up while it thinks. A separate referee checks every digit it writes.</p>
-    <p class="small">On 200 test puzzles cut down until no single digit can be removed (usually 22 to 27 left), it finished 179 (89.5%). About one of those in ten ends with a wrong digit, and the referee marks it in red. New puzzles here start with 30 to 36 digits; clear the board to set a sparser one. Set a board that has no answer and the model still runs on it, so you can see what it does.</p>
+    <p class="small">On 200 test puzzles cut down until no single digit can be removed (usually 22 to 27 left), it finished 179 (89.5%). About one of those in ten ends with a wrong digit, and the referee marks it in red. New puzzles here start with 30 to 36 digits; clear the board to set a sparser one. Set a board that has no answer and the model still runs on it, writing its best guess for every square, so you can see what it does.</p>
   </div>
   <div class="puzzle" id="puzzle" data-runtime="models/sudoku/sudoku.js" data-model="models/sudoku/sudoku.bin">
     <div class="sgrid" role="group" aria-label="Sudoku board, 9 by 9"></div>
     <div class="pside">
       <figure class="mesh" data-state="rest" hidden>
         <canvas aria-hidden="true"></canvas>
-        <figcaption><span>Board</span><span>The model's weights, 8 layers, lit while it thinks</span><span>Digit</span></figcaption>
+        <figcaption><span>Board</span><span data-layers>The model's weights, lit while it thinks</span><span>Digit</span></figcaption>
       </figure>
       <div class="btns"><button class="btn primary" data-act="solve" type="button">Solve</button><button class="btn primary" data-act="stop" type="button" hidden>Stop</button><button class="btn" data-act="guess" type="button" hidden>Guess anyway</button><button class="btn" data-act="step" type="button">One move</button><button class="btn" data-act="deal" type="button">New puzzle</button><button class="btn" data-act="clear" type="button">Clear</button></div>
       <p class="say" role="status" aria-live="polite"></p>
@@ -124,7 +124,7 @@
     <ul><li><a href="index.html">Home</a></li><li><a href="app.html">The app</a></li><li><a href="school.html">School</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="faq.html">FAQ</a></li></ul>
   </div>
 </footer>
-<script src="js/sudoku-page.js?v=20261206" defer></script>
+<script src="js/sudoku-page.js?v=20261206b" defer></script>
 <script type="module" src="js/bg-daylight.js"></script>
 <script src="js/puzzle.js?v=20261206"></script>
 </body>

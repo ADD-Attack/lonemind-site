@@ -129,6 +129,8 @@
   function meshInit(mm) {
     if (!meshCv || !mm) return;
     MESH = mm; meshFig.hidden = false; meshSize(); meshDraw(performance.now());
+    var cap = meshFig.querySelector('[data-layers]'); // the layer count is read from the loaded model, never typed in
+    if (cap && mm.layers) cap.textContent = 'The model\u2019s weights, ' + mm.layers + ' layers, lit while it thinks';
     if (window.ResizeObserver) new ResizeObserver(function () { meshSize(); meshDraw(performance.now()); }).observe(meshCv);
   }
   function meshSize() {
@@ -251,9 +253,11 @@
         // the runtime's wording for a capped search ends "so the board is not accepted"; here it is accepted, so that clause goes
         var note = String(res.error).replace(/,? so the board is not accepted\.?$/, '');
         if (!moves) addFeed('board · ' + note, 'note');
-        setSay('Heads up, ' + note + '. The model runs on it anyway: watch what it does.', 'warn');
-      } else setSay(oneStep ? 'One move…' : 'Solving. The shading shows how sure the model is about each empty square.', '');
-      if (force) setSay('Guessing past its bar: the model writes its best guess for each square, however unsure, and the referee judges every one.', 'warn');
+        // no answer to be sure of, so waiting for confidence would stop it: it writes its best guess for every square
+        force = true;
+        setSay('Heads up, ' + note + '. The model runs on it anyway, writing its best guess for every square, and the referee judges each one: watch what it does.', 'warn');
+      } else if (force) setSay('Guessing past its bar: the model writes its best guess for each square, however unsure, and the referee judges every one.', 'warn');
+      else setSay(oneStep ? 'One move…' : 'Solving. The shading shows how sure the model is about each empty square.', '');
       step(oneStep);
     });
   }
