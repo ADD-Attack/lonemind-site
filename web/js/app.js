@@ -2,11 +2,11 @@
    A Claude conversation that runs entirely in this tab, on the visitor's own Anthropic key.
    The key comes from the visitor's own Google Drive (hidden app folder) or is typed for this tab only.
    Requests go from this browser straight to api.anthropic.com. LoneMind serves the files and nothing else. */
-import './wire.js?v=20261206w';
-import { setSecret, onWire } from './wire.js?v=20261206w';
-import { Anthropic } from '../vendor/anthropic-sdk.mjs?v=20261206w';
-import * as G from './google.js?v=20261206w';
-import * as Codex from './codex.js?v=20261206w';
+import './wire.js?v=20261206x';
+import { setSecret, onWire } from './wire.js?v=20261206x';
+import { Anthropic } from '../vendor/anthropic-sdk.mjs?v=20261206x';
+import * as G from './google.js?v=20261206x';
+import * as Codex from './codex.js?v=20261206x';
 
 const $ = (s, r = document) => r.querySelector(s);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -307,11 +307,11 @@ async function converse(text) {
   state.messages.push({ role: 'user', content: text });
   const anthropic = client();
   const system = await systemPrompt();
-  let jsonRetries = 0;
+  let jsonRetries = 0, lastBody = null;
   try {
     for (let step = 0; step < 8; step++) {
       const body = entry('claude', 'Claude · ' + ui.model.value);
-      const p = el('p', 'stream'); body.append(p);
+      const p = el('p', 'stream'); body.append(p); lastBody = body;
       setNote(ui.chatNote, 'Claude is answering, streamed from api.anthropic.com…', '');
       const stream = anthropic.messages.stream({
         model: ui.model.value,
@@ -362,6 +362,8 @@ async function converse(text) {
       state.messages.push({ role: 'user', content: results });
     }
   } catch (err) {
+    // a Claude turn that never got a word or a reply line is removed, not left as an empty bubble
+    if (lastBody && !lastBody.textContent.trim() && !lastBody.querySelector('.meta')) { const li = lastBody.closest('li'); if (li) li.remove(); }
     const b = entry('error', 'Stopped');
     let m = err && err.message || String(err);
     if (ac.signal.aborted) m = 'You stopped it.';
