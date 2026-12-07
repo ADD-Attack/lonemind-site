@@ -121,8 +121,9 @@ img,svg{display:block;max-width:100%}
 
 /* trust strip */
 .trust{background:var(--band);border-top:1px solid #d8dfea;border-bottom:1px solid #d8dfea}
-.trust ul{list-style:none;margin:0 auto;padding:0;max-width:1000px;min-height:72px;display:grid;grid-template-columns:repeat(3,1fr);align-items:center}
-.trust li{display:flex;align-items:center;justify-content:center;gap:12px;font-size:17.5px;white-space:nowrap;font-weight:500;color:var(--ink)}
+/* item starts sit where the concept puts them: 258, 546 and 883 px of a 1328 window, kept centred */
+.trust ul{list-style:none;margin:0;padding:0 0 0 max(var(--pad),calc(50% - 406px));min-height:72px;display:grid;grid-template-columns:288px 337px auto;justify-items:start;align-items:center}
+.trust li{display:flex;align-items:center;justify-content:flex-start;gap:12px;font-size:17.5px;white-space:nowrap;font-weight:500;color:var(--ink)}
 .trust i{flex:none;width:24px;height:24px;border-radius:50%;background:#2f9a5c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 12.4l3.3 3.3L17.2 8.6' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
 
 /* below the fold */
