@@ -62,7 +62,7 @@
   <h1>StasDEQ: a model that can say it isn't sure.</h1>
   <p class="lede">StasDEQ is LoneMind's research model. It runs one loop until the loop settles, and it carries a certificate that it has settled. When it can't certify that, it refuses instead of guessing. Here is what that buys, and what it doesn't.</p>
   <div class="btns"><a class="btn primary" href="#sides">Strengths and weaknesses</a><a class="btn" href="sixways.html#p5">Try the bench on Six ways</a></div>
-  <div class="slip" style="margin-top:26px"><span class="tag soft">Research</span><div>Every result on this page comes from small lab models, with millions of weights, not billions. Each one names the graded LoneMind lab record it comes from.</div></div>
+  <div class="slip" style="margin-top:26px"><span class="tag soft">Research</span><div>Every result on this page comes from small lab models, far from billions of weights. Each one names the graded LoneMind lab record it comes from.</div></div>
 </div></section>
 
 <section class="sec sq" id="what"><div class="wrap">
@@ -109,7 +109,7 @@ if q ≥ 1:  <i>refuse</i></pre>
         <li><b>A certificate shows settling, not truth.</b>A random, untrained front door feeding the loop nonsense certifies 2,048 of 2,048 too. On sudoku the loop came to a certified rest on a wrong board 23 times. In the hybrid, letting the decider answer for itself gave 19 certified wrong answers.<span class="src">Token front door, 5 Dec; sudoku test, 6 Dec; hybrid F1, 6 Dec 2026.</span></li>
         <li><b>It refuses too much.</b>It refused 79 of 100 easy sudoku puzzles, which a transformer solved 100 of 100. Its refusal does not tell an impossible puzzle from a solvable one. It solved 0 of 100 extremely hard puzzles, running to the 50,000-pass cap on every one.<span class="src">Sudoku test, graded 6 Dec 2026.</span></li>
         <li><b>Proof costs time.</b>The stop rule takes 3.1 to 4.1 times as many passes as a fixed 40. Halt, the part that says when the loop may stop, licensed safe stops only by running the exact loop on in high-precision arithmetic: about 5 minutes to 2.9 hours of computer time per puzzle.<span class="src">Stop rule, 5 Dec; seventh part (Halt), 4 Dec 2026.</span></li>
-        <li><b>It is small.</b>Everything certified so far has millions of weights, not billions. The readout door grows fastest: at a 512-number state and a real 50,000-token vocabulary it alone needs 25.6 million weights. The best fact-sheet model is rated promising, not strong.<span class="src">Token front door, 5 Dec; token door vs byte door, graded 6 Dec 2026.</span></li>
+        <li><b>It is small.</b>Everything certified so far is a small lab model, far from billions of weights. The readout door grows fastest: at a 512-number state and a real 50,000-token vocabulary it alone needs 25.6 million weights. The best fact-sheet model is rated promising, not strong.<span class="src">Token front door, 5 Dec; token door vs byte door, graded 6 Dec 2026.</span></li>
         <li><b>What is certified is not quite what runs.</b>The certified fact-sheet model is the same weights run in 64-bit arithmetic, not the 32-bit model as deployed. In the hybrid, the 0.9 cap that the Lean proof assumes is measured in 64-bit arithmetic, not proven. The check files are internal and not yet published.<span class="src">Stop rule, 5 Dec; hybrid F1, 6 Dec 2026; six-parts records.</span></li>
       </ol>
     </div>
@@ -119,7 +119,7 @@ if q ≥ 1:  <i>refuse</i></pre>
 <section class="sec sq" id="parts"><div class="wrap">
   <p class="folio"><b>03</b> · The seven parts</p>
   <h2>Seven things it can prove about itself.</h2>
-  <p class="claim">Parts 1 to 6 were each shown on W-3, a stasDEQ trained to forecast a toy weather flow. Part 7, Halt, was added on 4 Dec 2026 and tried on sudoku. They prove how the network behaves. None of them proves that an answer is right. The full table, with every number, is on <a href="sixways.html#p5-parts">Six ways</a>.</p>
+  <p class="claim">Parts 1 to 6 were first shown on W-3, a stasDEQ trained to forecast a toy weather flow. Part 7, Halt, was added on 4 Dec 2026 and tried on sudoku. They prove how the network behaves. None of them proves that an answer is right. The full table, with every number, is on <a href="sixways.html#p5-parts">Six ways</a>.</p>
   <div class="tbl-wrap"><table class="tbl stack parts">
     <thead><tr><th scope="col">Part</th><th scope="col">What it certifies</th><th scope="col">How far it has got</th></tr></thead>
     <tbody>
@@ -145,7 +145,7 @@ if q ≥ 1:  <i>refuse</i></pre>
     <tr><th scope="row">Token door vs byte door</th><td data-h="Result"><span class="tag soft">Measured</span> Token door 2.37 bits per byte against 2.69; 412 million against 779 million multiply-adds per 1,000 bytes; fact sheet 91.90% against 71.01% right.</td><td data-h="Limit">The byte door as built was far smaller and trained less settled.</td><td data-h="Graded" class="nw">6 Dec 2026</td></tr>
     <tr><th scope="row">Stop rule on the fact-sheet model</th><td data-h="Result"><span class="tag soft">Measured</span> 0 of 101,184 settles broke the certificate; score 91.77% → 91.90%.</td><td data-h="Limit">3.1 to 4.1 times the passes; 64-bit, not the deployed 32-bit.</td><td data-h="Graded" class="nw">5 Dec 2026</td></tr>
     <tr><th scope="row">Token front door</th><td data-h="Result"><span class="tag soft">Measured</span> 2,048 of 2,048 held-out token states settled, 0 certificate failures.</td><td data-h="Limit">Random doors certify too; certificate covers settling, not meaning.</td><td data-h="Graded" class="nw">5 Dec 2026</td></tr>
-    <tr><th scope="row">Halt on sudoku</th><td data-h="Result"><span class="tag ok">Proven</span> arithmetic in Lean; licensed stops on 20 of 20 with the exact loop, proven right on 20 of 20.</td><td data-h="Limit">5 minutes to 2.9 hours of computer time each; refused every cheap early stop. The stops are proven by high-precision ball arithmetic, not checked in Lean, for the exact loop run on from where the fast loop stopped (on one puzzle, with a restarted controller).</td><td data-h="Graded" class="nw">4 Dec 2026</td></tr>
+    <tr><th scope="row">Halt on sudoku</th><td data-h="Result"><span class="tag ok">Proven</span> Halt's arithmetic, in Lean. Licensed stops on 20 of 20 with the exact loop, and the answer right on 20 of 20, both proven in ball arithmetic.</td><td data-h="Limit">5 minutes to 2.9 hours of computer time each; refused every cheap early stop. The stops are proven by high-precision ball arithmetic, not checked in Lean, for the exact loop run on from where the fast loop stopped (on one puzzle, with a restarted controller).</td><td data-h="Graded" class="nw">4 Dec 2026</td></tr>
     <tr><th scope="row">Hybrid prototype F1</th><td data-h="Result"><span class="tag soft">Measured</span> 0 wrong on 140 main items; code receipts carried byte for byte, 60 of 60 matched.</td><td data-h="Limit">Smoke test, one seed, no English; trusts a poisoned store.</td><td data-h="Graded" class="nw">6 Dec 2026</td></tr>
     </tbody>
   </table></div>

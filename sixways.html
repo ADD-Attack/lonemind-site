@@ -193,13 +193,13 @@
 
 <section class="sec sx" id="p5"><div class="wrap">
   <p class="folio"><b>05</b> · stasDEQ · LoneMind's certified equilibrium model</p>
-  <h2>It loops until it settles, and proves it.</h2>
+  <h2>It loops until it settles, and certifies it.</h2>
   <div class="to-page"><p><b>StasDEQ has its own page</b>: what it is, what it does well, where it falls short, and every result so far.</p><a class="btn primary" href="stasdeq.html">Read the StasDEQ page</a></div>
   <div class="sx-cols">
     <div class="sx-text">
       <p>Text comes in through a <b>front door</b> (bytes or tokens), which makes a nudge <b>c</b>. Then one shared core runs <b>over and over</b>: z ← relu((1−a)z + a(Wz + c)), with W = (1−m)I − AᵀA + (B−Bᵀ). That recipe for W is built so the loop tends to settle.</p>
       <p>Every pass is checked. The stretch <b>q</b> of one step must be under 1; then the distance left to the settled answer is <b>at most q/(1−q) × the last step's movement</b>. If q ≥ 1, the model <b>refuses to certify</b> instead of guessing.</p>
-      <p class="small">The certificate proves that the loop has settled. It does not prove that the answer is right: a door with random, untrained weights settles and certifies just as well.</p>
+      <p class="small">The certificate shows that the loop has settled. It does not show that the answer is right: a door with random, untrained weights settles and certifies just as well.</p>
     </div>
     <div class="toy">
       <canvas data-toy="5" data-h="262" aria-label="Contraction gauge, certificate status, and distance-to-answer plot with certified bound"></canvas>
@@ -227,21 +227,21 @@
       </li>
       <li data-src="20261205-einstein-600b1922">
         <h3><span class="tag soft">Measured</span> The fact-sheet model now stops on its certificate.</h3>
-        <p>The fixed 40 passes were replaced by the certificate's stop rule. <b>0 of 101,184 settles</b> broke their certificate against a high-precision check, and every answer was certified the same as the fully settled model's, some only after a tighter second try. The score held: 91.77% right before, 91.90% after.</p>
+        <p>The fixed 40 passes were replaced by the certificate's stop rule. <b>0 of 101,184 settles</b> broke their certificate against a high-precision check, and every answer was certified the same as the fully settled model's, about half or more of them only after a tighter second try. The score held: 91.77% right before, 91.90% after.</p>
         <p class="lim"><b>Limit:</b> it costs 3.1 to 4.1 times as many settle passes. What was certified is the model's weights run in 64-bit arithmetic, not the 32-bit model as deployed.</p>
         <p class="src">LoneMind lab record, fact-sheet model under the stop rule, graded 5 Dec 2026.</p>
       </li>
       <li data-src="20261205-einstein-stasdeq-token-front-door">
         <h3><span class="tag soft">Measured</span> A token front door on a byte-trained loop.</h3>
         <p>A loop trained on bytes, weights untouched, given new token doors: it settled <b>2,048 of 2,048</b> held-out token states with 0 certificate failures.</p>
-        <p class="lim"><b>Limit:</b> the same doors with random, untrained weights also certify 2,048 of 2,048. The certificate covers settling, not meaning. Everything certified so far has millions of weights, not billions.</p>
+        <p class="lim"><b>Limit:</b> the same doors with random, untrained weights also certify 2,048 of 2,048. The certificate covers settling, not meaning. Everything certified so far is a small lab model, far from billions of weights.</p>
         <p class="src">LoneMind lab record, token front door, graded 5 Dec 2026.</p>
       </li>
     </ul>
   </div>
 
   <h3 id="p5-parts" class="parts-h">Its seven parts of math.</h3>
-  <p class="claim">Parts 1 to 6 were each shown on W-3, a stasDEQ trained to forecast a toy weather flow; Basin was also tested on small trained versions with the cap removed. Part 7, Halt, was added on 4 Dec 2026 and tried on sudoku. The parts prove how the networks behave. None of them proves that the answers are right.</p>
+  <p class="claim">Parts 1 to 6 were first shown on W-3, a stasDEQ trained to forecast a toy weather flow; Basin was also tested on small trained versions with the cap removed. Part 7, Halt, was added on 4 Dec 2026 and tried on sudoku. The parts prove how the networks behave. None of them proves that the answers are right.</p>
   <div class="tbl-wrap"><table class="tbl stack parts">
     <thead><tr><th scope="col">Part</th><th scope="col">What it certifies</th><th scope="col">Where it was shown</th></tr></thead>
     <tbody>

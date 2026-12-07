@@ -19,7 +19,7 @@ The reference look is the app.html makeover (register 1260). The system was take
 1. Copy the shell from `stasdeq.html`: the head, the `hd hd-wide` header, `main`, the `.ft` footer, and the background script.
 2. Link `css/lm.css?v=<date>`. Bump `?v=` whenever lm.css changes.
 3. Put the page's own rules in an inline `<style>` or in one page file (as `css/app.css` does). Keep them short. If a rule would help a second page, move it into lm.css instead.
-4. Add the page to the nav and the footer on every lm.css page.
+4. Add the page to the nav and the footer on every lm.css page. One exception: app.html keeps its own product nav (The app, Sudoku, Models, Status) and links the site pages from its footer instead.
 
 ## The parts (numbered as in lm.css)
 
