@@ -17,6 +17,10 @@ window.LM_CONFIG = {
       var open = document.body.classList.toggle('nav-open');
       b.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
+    // an in-page link in the open phone menu closes the menu, so the section it jumps to is not hidden under it
+    if (b) document.querySelectorAll('nav a[href^="#"]').forEach(function (a) {
+      a.addEventListener('click', function () { document.body.classList.remove('nav-open'); b.setAttribute('aria-expanded', 'false'); });
+    });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply);
   else apply();
