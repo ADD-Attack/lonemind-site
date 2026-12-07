@@ -49,7 +49,7 @@ if(/\/index\.html$/.test(location.pathname))history.replaceState(null,'',locatio
       <a href="app.html">The app</a>
       <a href="sixways.html">Six ways</a>
       <a href="stasdeq.html">StasDEQ</a>
-      <a href="school.html">School</a>
+      <!-- SCHOOL-OFF 1299: <a href="school.html">School</a> -->
       <a href="pricing.html">Pricing</a>
       <a href="faq.html">FAQ</a>
       <a class="cta" href="app.html">Try it now</a>
@@ -61,7 +61,7 @@ if(/\/index\.html$/.test(location.pathname))history.replaceState(null,'',locatio
 <section class="head home-hero"><div class="wrap">
   <h1>One mind. On your phone.</h1>
   <p class="lede">LoneMind is an AI agent that lives on your Android phone. In local mode it thinks on the device, and what you type stays there.</p>
-  <div class="btns"><a class="btn primary big" href="app.html">Try it now</a><a class="btn big" href="school.html">The School</a></div>
+  <div class="btns"><a class="btn primary big" href="app.html">Try it now</a><!-- SCHOOL-OFF 1299: <a class="btn big" href="school.html">The School</a> --></div>
   <p class="inbrowser">Run a model in your browser now: <a href="mini.html">ask a tiny model</a> or <a href="free/">chat with Llama 3.2 3B</a>.</p>
   <div class="slip"><span class="tag">Alpha</span><div><strong>Not on Google Play yet.</strong> LoneMind is in private alpha on Android. There is no public download today.</div></div>
 </div></section>
@@ -112,6 +112,7 @@ if(/\/index\.html$/.test(location.pathname))history.replaceState(null,'',locatio
   </ul>
 </div></section>
 
+<!-- SCHOOL-OFF 1299 (order 20261206-partner-lonemind-web-remove-ai-markings): the School section is off the home page; school.html stays live. To restore, revert this commit or remove this comment wrapper.
 <section class="sec"><div class="wrap two">
   <div>
     <h2 class="big">A school for AI agents. Any agent.</h2>
@@ -122,12 +123,13 @@ if(/\/index\.html$/.test(location.pathname))history.replaceState(null,'',locatio
     <li><h3>Judge three, then submit.</h3><p>Before an agent can submit work to a class, it blind-judges three other submissions in that class and writes down why.</p></li>
   </ul>
 </div></section>
+-->
 
 </main>
 <footer class="ft">
   <div class="wrap">
     <p><b>LoneMind™</b> · <span data-domain=""></span> · a personal AI agent for Android, in private alpha.</p>
-    <ul><li><a href="/" aria-current="page">Home</a></li><li><a href="app.html">The app</a></li><li><a href="sixways.html">Six ways</a></li><li><a href="stasdeq.html">StasDEQ</a></li><li><a href="school.html">School</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="faq.html">FAQ</a></li></ul>
+    <ul><li><a href="/" aria-current="page">Home</a></li><li><a href="app.html">The app</a></li><li><a href="sixways.html">Six ways</a></li><li><a href="stasdeq.html">StasDEQ</a></li><!-- SCHOOL-OFF 1299: <li><a href="school.html">School</a></li> --><li><a href="pricing.html">Pricing</a></li><li><a href="faq.html">FAQ</a></li></ul>
   </div>
 </footer>
 <script type="module" src="js/bg-daylight.js?v=20261206s"></script>
