@@ -1,0 +1,42 @@
+{
+  "id": "sudoku",
+  "name": "Sudoku solver",
+  "version": "1.0.0",
+  "made_by": "LoneMind. Weights trained by LoneMind (Einstein seat); runtime by LoneMind; adapter by Spider.",
+  "charter": "You now hold the LoneMind Sudoku module. Its small trained network (about 470 KB of weights) runs in the user's browser, in a Web Worker, and picks every digit itself. To use it, call codex_call with module \"sudoku\", tool \"sudoku_solve\" and input {\"board\": <81 characters, rows top to bottom, digits 1-9, 0 or . for an empty cell>}. Report what the tool returns plainly: if result is \"done\" and referee.solved is true, say the model solved it and the referee found no clashes; if the result is \"stuck\" or \"rejected\", say so and give the reason. Never fill in or correct digits yourself and present them as the model's work.",
+  "tools": [
+    {
+      "name": "sudoku_solve",
+      "description": "Solve a 9x9 Sudoku with LoneMind's in-browser Sudoku model. The model places digits one at a time and stops if it is unsure. A referee then checks the finished board (givens kept, no clashes, no empty cells).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "board": {
+            "type": "string",
+            "pattern": "^[0-9.]{81}$",
+            "description": "81 characters, row by row from the top-left; 1-9 for given digits, 0 or . for empty cells"
+          }
+        },
+        "required": [
+          "board"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "runtime": {
+    "url": "../../../models/sudoku/sudoku.js",
+    "sha256": "29a6698810a7c948af91c55204382c68b184e3b942c2fb22020333c6c7166fa2",
+    "bytes": 14743
+  },
+  "adapter": {
+    "url": "tools.js",
+    "sha256": "a41994f5a50193f18f62e456cc1ef6e4813e54b72061c1c558770f18c1d2b62d",
+    "bytes": 2902
+  },
+  "weights": {
+    "url": "../../../models/sudoku/sudoku.bin",
+    "sha256": "469e05c6f0f16a2166c85e37cb906ff9adc4e2aea0df386ae4888956c44cfe23",
+    "bytes": 477804
+  }
+}

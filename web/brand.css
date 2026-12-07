@@ -1,0 +1,3 @@
+/* Lonemind Web · brand tokens only (Loom rule: brand.css holds the accent, nothing else).
+   LoneMind's own nav blue from the main site. accent-ink 6.06:1 on paper, 5.48:1 on paper-2. */
+:root { --accent: #3a5fa8; --accent-ink: #34569a; --accent-on: #fbf8f2; }

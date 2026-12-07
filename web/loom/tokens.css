@@ -1,0 +1,67 @@
+/* LOOM · tokens.css — Spider's house design tokens.
+   Every Loom page loads this file first, then loom.css.
+   Brand work happens HERE ONLY: override the :root block in a site's own
+   brand.css (accent, accent-ink, optional ground). Never fork loom.css.
+
+   Grounds: paper is the default. The night ground exists for one band per
+   page (a "plate" or a quote), never as the whole-page hero over a photo. */
+
+@font-face { font-family: "Loom Serif"; src: url("fonts/newsreader-roman.woff2") format("woff2");
+  font-weight: 200 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Loom Serif"; src: url("fonts/newsreader-italic.woff2") format("woff2");
+  font-weight: 200 800; font-style: italic; font-display: swap; }
+@font-face { font-family: "Loom Mono"; src: url("fonts/plex-mono-400.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Loom Mono"; src: url("fonts/plex-mono-500.woff2") format("woff2");
+  font-weight: 500; font-style: normal; font-display: swap; }
+
+:root {
+  /* ── Ground and ink ─────────────────────────────── */
+  --paper:      #f1ece2;   /* warm sheet */
+  --paper-2:    #e8e1d3;   /* recessed panel, table stripe */
+  --ink:        #1a1814;   /* body ink: 15.1:1 on paper, 13.6:1 on paper-2 */
+  --ink-2:      #4a4539;   /* secondary ink: 8.1:1 on paper, 7.3:1 on paper-2 */
+  --ink-3:      #6b6455;   /* captions, rail notes: 5.0:1 on paper, 4.5:1 on paper-2 (floor: never lighter) */
+  --rule:       rgba(26, 24, 20, .22);  /* hairline thread */
+  --rule-soft:  rgba(26, 24, 20, .10);
+  --night:      #14130f;   /* the one inverted band */
+  --night-ink:  #efe9dc;
+
+  /* ── One accent per brand (override in brand.css) ── */
+  --accent:     #c2410c;   /* fills, marks, the live thread */
+  --accent-ink: #9a3412;   /* accent used as TEXT on paper: must stay >= 4.5:1 */
+  --accent-on:  #fff7ed;   /* text set ON an accent fill */
+
+  /* ── Type ───────────────────────────────────────── */
+  --serif: "Loom Serif", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono:  "Loom Mono", "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  /* Scale: display is LIGHT and large; weight is never the hierarchy tool. */
+  --t-display: clamp(2.6rem, 1.4rem + 5.2vw, 6.4rem);
+  --t-h2:      clamp(1.9rem, 1.3rem + 2.4vw, 3.3rem);
+  --t-h3:      clamp(1.25rem, 1.1rem + .6vw, 1.6rem);
+  --t-lede:    clamp(1.2rem, 1.05rem + .55vw, 1.55rem);
+  --t-body:    1.1rem;
+  --t-small:   .95rem;
+  --t-label:   .78rem;     /* mono labels: sentence case, tracked only +.02em */
+  --w-display: 340;        /* Newsreader light for display */
+  --w-body:    400;
+  --measure:   36rem;      /* body measure ~66ch */
+
+  /* ── Layout ─────────────────────────────────────── */
+  --edge:   clamp(18px, 4vw, 64px);   /* page margin */
+  --rail:   clamp(0px, 14vw, 13rem);  /* left margin rail for folios + notes */
+  --gap:    clamp(20px, 2.4vw, 36px);
+  --band:   clamp(72px, 10vw, 152px); /* vertical rhythm between sections */
+  --radius: 2px;                       /* corners are cut, not pilled */
+
+  /* ── Motion ─────────────────────────────────────── */
+  --ease-out:  cubic-bezier(.19, .9, .24, 1);   /* reveals */
+  --ease-move: cubic-bezier(.45, .05, .2, 1);   /* camera moves */
+  --t-ui:      280ms;
+  --t-reveal:  1000ms;
+  --t-move:    900ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-ui: 1ms; --t-reveal: 1ms; --t-move: 1ms; }
+}

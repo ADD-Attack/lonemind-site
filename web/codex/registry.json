@@ -1,0 +1,15 @@
+{
+  "codex": "LoneMind Codex of Weights",
+  "version": 1,
+  "note": "Each module is pinned by the SHA-256 of its manifest; the manifest pins every file it runs.",
+  "modules": [
+    {
+      "id": "sudoku",
+      "name": "Sudoku solver",
+      "summary": "A 470 KB LoneMind network that solves 9x9 Sudoku in your browser, checked by a referee.",
+      "manifest": "sudoku/module.json",
+      "sha256": "05b52f1fad85b639281ff3affeb35e9b5a42b66aebef1d0326b3c7299b08ca5d",
+      "bytes": 2010
+    }
+  ]
+}
