@@ -16,7 +16,7 @@
 <link rel="preload" href="fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/newsreader-roman.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/lm.css?v=20261207a">
-<link rel="stylesheet" href="css/app.css?v=20261206s">
+<link rel="stylesheet" href="css/app.css?v=20261207a">
 <script src="js/config.js?v=20261206n"></script>
 </head>
 <body>
@@ -30,7 +30,7 @@
       <a href="#sudoku">Sudoku</a>
       <a href="#models">Models</a>
       <a href="#status">Status</a>
-      <a class="cta" href="#sudoku" data-try>Try it now</a>
+      <a class="cta" href="#download">Download</a>
     </nav>
   </div>
 </header>
@@ -127,7 +127,23 @@
     <div>
       <h2 id="app-h">An agent that lives where you do</h2>
       <p class="lede">LoneMind is an Android app. It runs an AI model on your phone and works as your agent from there.</p>
-      <div class="note"><b>Not on Google Play yet.</b> LoneMind is in private alpha on Android. There is no public download today.</div>
+      <div class="dl" id="download" role="group" aria-labelledby="dl-h">
+        <p class="dl-h" id="dl-h">Download</p>
+        <!-- order 20261206-partner-lonemind-web-remove-ai-markings (members 1300, 1301): each button gets the real address of record when one exists. Neither exists today, so they stay disabled; no placeholder URLs. -->
+        <div class="dl-row">
+          <button class="store" type="button" disabled aria-describedby="dl-why">
+            <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M8.5 5.6v16.8c0 .9 1 1.5 1.8 1l14-8.4a1.15 1.15 0 0 0 0-2L10.3 4.6c-.8-.5-1.8.1-1.8 1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            <span class="st-t"><small>Get it on</small><b>Google Play</b></span>
+            <span class="st-s">Not listed yet</span>
+          </button>
+          <button class="store" type="button" disabled aria-describedby="dl-why">
+            <svg viewBox="0 0 28 28" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7.5" y="3" width="13" height="22" rx="2.8"/><path d="M14 8.5v8M10.8 13.6l3.2 3.2 3.2-3.2M11 20.5h6"/></g></svg>
+            <span class="st-t"><small>Android</small><b>Download the app</b></span>
+            <span class="st-s">Private alpha only</span>
+          </button>
+        </div>
+        <p class="note" id="dl-why"><b>Not on Google Play yet.</b> LoneMind is in private alpha on Android. There is no public download today, so these buttons do not open anything yet.</p>
+      </div>
     </div>
     <div class="panel steps-card">
       <p class="tagline"><span class="tag">Planned</span> First run: one question decides the setup</p>

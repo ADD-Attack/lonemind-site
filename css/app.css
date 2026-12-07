@@ -140,3 +140,21 @@
   .mrow{grid-template-columns:minmax(0,1fr)}
   .demo-cols{grid-template-columns:1fr}
 }
+
+/* Download buttons (order 20261206-partner-lonemind-web-remove-ai-markings, members 1300/1301).
+   Store-style buttons in the page's own type and colour; the glyphs are drawn here, not store artwork.
+   Disabled until a real destination of record exists. */
+.dl{margin-top:24px}
+.dl-h{margin:0 0 10px;font-size:14px;font-weight:600;letter-spacing:.02em;color:#4a5263}
+.dl-row{display:flex;flex-wrap:wrap;gap:12px}
+.store{display:grid;grid-template-columns:28px auto;grid-template-rows:auto auto;column-gap:12px;row-gap:6px;align-items:center;
+  min-width:220px;padding:12px 18px 12px 16px;border-radius:12px;border:1px solid #1f2638;background:#1f2638;color:#fff;
+  font:inherit;text-align:left;box-shadow:0 1px 2px rgba(20,28,45,.08),0 6px 18px -10px rgba(20,28,45,.35)}
+.store svg{width:28px;height:28px;grid-row:1}
+.store .st-t{display:flex;flex-direction:column;line-height:1.15}
+.store small{font-size:12px;opacity:.8}
+.store b{font-size:18px;font-weight:600;letter-spacing:-.005em}
+.store .st-s{grid-column:1 / -1;font-size:12.5px;font-weight:600;color:#7a3e0c;background:#fdebd9;border-radius:6px;padding:2px 8px;justify-self:start}
+.store:disabled{cursor:not-allowed;background:#5b6272;border-color:#5b6272;color:#f3f4f7}
+.dl .note{margin-top:14px}
+@media (max-width:520px){.store{flex:1 1 100%;min-width:0}}
