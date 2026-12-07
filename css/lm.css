@@ -21,6 +21,10 @@
   --pad:62px; --max:1204px;
   --scene:#f5f3f0;          /* clear colour of the living 3D background (js/bg-daylight.js reads it) */
   --screen:#0d1119;         /* instrument screens: the dark benches on sixways.html */
+  /* logo lockup (register 1298 item 3): one scale, set from the mark's height.
+     clear space above and below the mark = half its height; gap mark to word = a quarter;
+     the wordmark is about twice the nav size, so it leads without crowding the nav. */
+  --mark-h:48px; --word:34px;   /* the header derives its height and the gap from these, see .hd */
 }
 
 /* 2. base */
@@ -39,11 +43,12 @@ img,svg{display:block;max-width:100%}
 .panel{background:var(--card);border-radius:14px;box-shadow:var(--sh)}
 
 /* 3. header: orb, wordmark, nav, one blue call to action */
-.hd{border-bottom:1px solid var(--line);background:rgba(250,249,247,.6)}
-.hd-in{max-width:calc(var(--max) + 2*var(--pad));margin:0 auto;padding:0 var(--pad);height:121px;display:flex;align-items:center;gap:24px}
-.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);margin-left:-1px}
-.brand img{width:109px;height:80px;margin-top:-2px}
-.word{font:420 59px/1 var(--serif);letter-spacing:-.012em;color:var(--ink);margin-top:-6px}
+.hd{--hd-h:calc(var(--mark-h) * 2 - 4px);--mark-gap:calc(var(--mark-h) / 4);border-bottom:1px solid var(--line);background:rgba(250,249,247,.6)}
+.hd-in{max-width:calc(var(--max) + 2*var(--pad));margin:0 auto;padding:0 var(--pad);height:var(--hd-h);display:flex;align-items:center;gap:24px}
+.brand{display:flex;align-items:center;gap:var(--mark-gap);text-decoration:none;color:var(--ink);flex:none}
+.brand img{height:var(--mark-h);width:auto;aspect-ratio:240/175;display:block}
+/* with line-height 1 Newsreader sits high in its box; the nudge centres the word (ascender to baseline) on the orb, measured from ink */
+.word{font:450 var(--word)/1 var(--serif);letter-spacing:-.01em;color:var(--ink);transform:translateY(.12em)}
 .nav{display:flex;align-items:center;gap:36px;margin-left:auto}
 .nav a{font-size:18.3px;font-weight:450;color:#2b3242;text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
 .nav a:hover{color:var(--nav)}
@@ -165,10 +170,10 @@ table.tbl{width:100%;border-collapse:collapse;font-size:15px;background:var(--ca
 }
 /* the wide nav folds into the menu earlier than app.html's short one */
 @media (max-width:1180px){
-  .hd-wide .hd-in{height:96px;gap:12px}
-  .hd-wide .brand img{width:82px;height:60px}.hd-wide .word{font-size:46px;margin-top:-4px}
+  .hd-wide{--mark-h:44px;--word:31px}
+  .hd-wide .hd-in{gap:12px}
   .hd-wide .nav-toggle{display:inline-flex;margin-left:auto;height:40px;align-items:center;padding:0 14px;border-radius:8px;border:1px solid #c9cfd9;background:#fff;font:500 15px/1 var(--sans);color:var(--ink)}
-  .hd-wide .nav{display:none;position:absolute;left:0;right:0;top:96px;z-index:10;flex-direction:column;align-items:stretch;gap:0;background:#fbfaf8;border-bottom:1px solid var(--line);padding:6px var(--pad) 16px;box-shadow:0 12px 24px rgba(18,34,48,.08)}
+  .hd-wide .nav{display:none;position:absolute;left:0;right:0;top:var(--hd-h);z-index:10;flex-direction:column;align-items:stretch;gap:0;background:#fbfaf8;border-bottom:1px solid var(--line);padding:6px var(--pad) 16px;box-shadow:0 12px 24px rgba(18,34,48,.08)}
   .nav-open .hd-wide .nav{display:flex}
   .hd-wide .nav a{padding:12px 0;border-bottom:1px solid var(--line);font-size:17px}
   .hd-wide .nav a[aria-current=page]{border-bottom-color:var(--line)}
@@ -177,17 +182,15 @@ table.tbl{width:100%;border-collapse:collapse;font-size:15px;background:var(--ca
 }
 @media (max-width:860px){
   :root{--pad:18px}
-  .hd-in{height:72px;gap:12px}
-  .brand{gap:7px}.brand img{width:55px;height:40px}.word{font-size:34px;margin-top:-3px}
+  :root,.hd-wide{--mark-h:36px;--word:26px}
+  .hd-in{gap:12px}
   .nav-toggle{display:inline-flex;margin-left:auto;height:40px;align-items:center;padding:0 14px;border-radius:8px;border:1px solid #c9cfd9;background:#fff;font:500 15px/1 var(--sans);color:var(--ink)}
-  .nav{display:none;position:absolute;left:0;right:0;top:72px;z-index:10;flex-direction:column;align-items:stretch;gap:0;background:#fbfaf8;border-bottom:1px solid var(--line);padding:6px var(--pad) 16px;box-shadow:0 12px 24px rgba(18,34,48,.08)}
+  .nav{display:none;position:absolute;left:0;right:0;top:var(--hd-h);z-index:10;flex-direction:column;align-items:stretch;gap:0;background:#fbfaf8;border-bottom:1px solid var(--line);padding:6px var(--pad) 16px;box-shadow:0 12px 24px rgba(18,34,48,.08)}
   .nav-open .nav{display:flex}
   .nav a{padding:12px 0;border-bottom:1px solid var(--line);font-size:17px}
   .nav a[aria-current=page]{border-bottom-color:var(--line)}
   .nav .cta{margin:14px 0 0;justify-content:center}
   .hd{position:relative}
-  .hd-wide .hd-in{height:72px}.hd-wide .nav{top:72px}
-  .hd-wide .brand img{width:55px;height:40px}.hd-wide .word{font-size:34px;margin-top:-3px}
   .sec{padding:44px 0}
   .sec h2{font-size:23px}
   .two{grid-template-columns:minmax(0,1fr)}
