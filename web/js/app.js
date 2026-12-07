@@ -242,7 +242,7 @@ function renderChat() {
   ui.send.disabled = !ready;
   ui.q.disabled = !state.key;
   ui.stop.hidden = !state.busy;
-  if (!state.key) setNote(ui.chatNote, 'Add your key (step 2) to start.', '');
+  if (!state.key) setNote(ui.chatNote, 'Add your Claude key to start.', '');
   else if (!state.busy) setNote(ui.chatNote, 'Straight from this tab to api.anthropic.com, on your key. Model: ' + ui.model.value + '.', '');
 }
 

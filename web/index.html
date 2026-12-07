@@ -23,29 +23,29 @@
 <header class="mast">
   <a class="wordmark" href="../index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="12" width="40" height="40" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="32" cy="32" r="7" fill="var(--accent)"/></svg><span>LoneMind</span></a>
   <nav aria-label="Main"><ul class="navline">
-    <li><a href="../index.html"><span class="n">01</span>Home</a></li>
-    <li><a href="../app.html"><span class="n">02</span>The app</a></li>
-    <li><a href="#" aria-current="page"><span class="n">03</span>Web</a></li>
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../app.html">The app</a></li>
+    <li><a href="#" aria-current="page">Web</a></li>
   </ul></nav>
 </header>
 
 <main id="main">
   <section class="front front--full" aria-labelledby="h1">
-    <div class="rail"><span class="folio">No. 3</span><span class="label">Lonemind Web · working prototype</span></div>
+    <div class="rail"><span class="label">Lonemind Web · working prototype</span></div>
     <div class="title">
       <h1 class="display" id="h1" data-reveal>Claude in your browser, <em>on your own key.</em></h1>
       <p class="lede" data-rise style="--d:300ms">Your key lives in your own Google Drive<span class="only-no-gcid"> (once sign-in is switched on; until then, in this tab only)</span>. This tab reads it and talks to Claude directly. LoneMind's servers only send you this page's files. They never see your key or your conversation.</p>
-      <p class="slip" data-rise style="--d:420ms"><span class="label">Status</span><span><strong class="only-no-gcid">Prototype, working today on a this-tab-only key.</strong><strong class="only-gcid">Prototype, working today.</strong> <span class="only-no-gcid">Google sign-in and the Drive key store are built and waiting for LoneMind's Google sign-in client, an owner step.</span><span class="only-gcid">Google sign-in and the Drive key store are switched on.</span> Full list in § 03.</span></p>
+      <p class="slip" data-rise style="--d:420ms"><span class="label">Status</span><span><strong class="only-no-gcid">Prototype, working today on a this-tab-only key.</strong><strong class="only-gcid">Prototype, working today.</strong> <span class="only-no-gcid">Google sign-in and the Drive key store are built and waiting for LoneMind's Google sign-in client, an owner step.</span><span class="only-gcid">Google sign-in and the Drive key store are switched on.</span> Full list below.</span></p>
     </div>
   </section>
 
   <section class="sec" id="app" aria-labelledby="s1">
     <div class="thread-rule"></div>
-    <div class="rail"><span class="folio">§ 01</span><span class="label">The harness. Everything below runs in this tab.</span></div>
+    <div class="rail"><span class="label">Everything below runs in this tab.</span></div>
     <div class="console">
-      <ol class="setup">
+      <ul class="setup">
         <li>
-          <span class="label"><b>1</b> Sign in with Google</span>
+          <span class="label">Sign in with Google</span>
           <p>The only Drive access asked for is a hidden app folder. This app cannot see your other files.</p>
           <div class="row">
             <button class="stamp" id="g-signin" type="button">Sign in with Google</button>
@@ -55,7 +55,7 @@
           <p class="note" id="g-note" role="status" aria-live="polite"></p>
         </li>
         <li>
-          <span class="label"><b>2</b> Your Claude key</span>
+          <span class="label">Your Claude key</span>
           <p>An Anthropic API key from <a href="https://console.anthropic.com/settings/keys" rel="noopener">console.anthropic.com</a>. Usage is billed to your Anthropic account.</p>
           <form id="key-form" autocomplete="off">
             <label class="vh" for="key-in">Anthropic API key</label>
@@ -72,11 +72,11 @@
           </div>
         </li>
         <li>
-          <span class="label"><b>3</b> Codex of Weights</span>
+          <span class="label">Codex of Weights</span>
           <p>Small LoneMind models packed as modules. Nothing is downloaded until Claude asks for a module or you press Load. Every file is checked against its pinned SHA-256 before it runs.</p>
           <ul class="shelf" id="shelf"><li class="label">Reading the registry…</li></ul>
         </li>
-      </ol>
+      </ul>
 
       <div class="chat" aria-labelledby="chat-h">
         <div class="chat-head">
@@ -110,7 +110,7 @@
 
   <section class="sec" aria-labelledby="s2">
     <div class="thread-rule"></div>
-    <div class="rail"><span class="folio">§ 02</span><span class="label">Live. Counted by this tab as it happens.</span></div>
+    <div class="rail"><span class="label">Live. Counted by this tab as it happens.</span></div>
     <div>
       <h2 class="h2" id="s2" data-reveal>Your key goes to two places. <em>Neither is LoneMind.</em></h2>
       <figure class="plate wire-plate">
@@ -143,7 +143,7 @@
             <text x="482" y="256" class="ns"><tspan data-wire-count="lonemind">0 requests</tspan> · <tspan data-wire-key="lonemind">key sent 0×</tspan></text>
           </g>
         </svg>
-        <figcaption class="label">Pl. 1 · The wire. A drawing, with live numbers. Every fetch from this page is checked for your key on its way out; files the page loads are counted from the browser's own timing list.</figcaption>
+        <figcaption class="label">The wire. A drawing, with live numbers. Every fetch from this page is checked for your key on its way out; files the page loads are counted from the browser's own timing list.</figcaption>
       </figure>
       <ul class="ledger prose wire-ledger" style="max-width:46rem">
         <li><span class="k">api.anthropic.com<small>Claude. Your key has to go here.</small></span><span class="lead"></span><span class="v"><span data-wire-count="anthropic">0 requests</span><small data-wire-key="anthropic">key sent 0×</small></span></li>
@@ -159,7 +159,7 @@
   </section>
 
   <section class="sec band-night" aria-labelledby="s3">
-    <div class="rail"><span class="folio">§ 03</span><span class="label">Honest status</span></div>
+    <div class="rail"><span class="label">Honest status</span></div>
     <div>
       <h2 class="h2" id="s3" data-reveal>What works, <em>what doesn't yet.</em></h2>
       <div class="status-cols">
@@ -168,7 +168,7 @@
           <ul class="ticks prose">
             <li>A Claude conversation in this tab on your key, streamed directly from api.anthropic.com. You pick the model.</li>
             <li>The Codex shelf: Claude loads the Sudoku module when the conversation needs it. Its weights and code are checked against pinned SHA-256s, cached in your browser, and run in a Web Worker.</li>
-            <li>The wire in § 02 counts this tab's real requests and checks each fetch for your key.</li>
+            <li>The wire above counts this tab's real requests and checks each fetch for your key.</li>
             <li class="only-gcid">Google sign-in, with the key saved to and read back from your Drive's hidden app folder.</li>
           </ul>
         </div>
@@ -202,6 +202,6 @@
 </div>
 
 <script src="loom/loom.js?v=20261206x"></script>
-<script type="module" src="js/app.js?v=20261206x"></script>
+<script type="module" src="js/app.js?v=20261207a"></script>
 </body>
 </html>
