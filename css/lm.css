@@ -1,0 +1,213 @@
+/* LoneMind Daylight: the one shared style system for lonemind.ai.
+   New pages build from this file, and a restyle is a change here, in one place. On it now: index, app, sixways, stasdeq.
+   Not yet moved (still on site.css): faq, pricing, school, mini, 404, free/.
+   Reference look: the app.html makeover (ticket 20261206-partner-app-html-gui-makeover, register 1260).
+   Extracted and extended by ticket 20261206-partner-lonemind-ai-sixways-stasdeq-style. How to use it: css/STYLE.md.
+   Page files keep only what belongs to that page (css/app.css: the sudoku exhibit; sixways.html: its benches).
+   Fonts: DM Sans and Newsreader, both SIL OFL 1.1 (fonts/). */
+@font-face{font-family:"LM Sans";src:url("../fonts/dm-sans-latin.woff2") format("woff2");font-weight:100 1000;font-style:normal;font-display:swap}
+@font-face{font-family:"LM Serif";src:url("../fonts/newsreader-roman.woff2") format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
+
+/* 1. tokens: change the look here */
+:root{
+  --bg:#f5f3f0; --band:#e4e9f1; --card:#fff; --line:#e4e1dc; --line-2:#d9dee7;
+  --ink:#1c2541; --text:#262c38; --muted:#4b5263;
+  --blue:#4572c2; --blue-2:#3a64b3; --nav:#3a5fa8; --cell:#ebf0f7; --cell-line:#cfd8e6; --box:#7d8aa3;
+  --orange:#ef8a3c; --ok:#24804b; --ok-bg:#e3f2e8; --bad:#b3261e; --bad-bg:#fbe5e2;
+  --sh:0 1px 2px rgba(18,34,48,.05),0 8px 24px rgba(18,34,48,.07);
+  --sans:"LM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --serif:"LM Serif",Georgia,"Times New Roman",serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  --pad:62px; --max:1204px;
+  --scene:#f5f3f0;          /* clear colour of the living 3D background (js/bg-daylight.js reads it) */
+  --screen:#0d1119;         /* instrument screens: the dark benches on sixways.html */
+}
+
+/* 2. base */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--bg);color:var(--text);-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;font:400 16px/1.55 var(--sans);overflow-x:hidden}
+h1,h2,h3{color:var(--ink);margin:0;font-weight:700;letter-spacing:-.01em}
+p{margin:0}
+a{color:var(--nav);text-underline-offset:3px}
+img,svg{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--card);padding:8px 12px;z-index:9}
+.skip:focus{left:8px}
+.wrap{max-width:calc(var(--max) + 2*var(--pad));margin:0 auto;padding:0 var(--pad)}
+.panel{background:var(--card);border-radius:14px;box-shadow:var(--sh)}
+
+/* 3. header: orb, wordmark, nav, one blue call to action */
+.hd{border-bottom:1px solid var(--line);background:rgba(250,249,247,.6)}
+.hd-in{max-width:calc(var(--max) + 2*var(--pad));margin:0 auto;padding:0 var(--pad);height:121px;display:flex;align-items:center;gap:24px}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);margin-left:-1px}
+.brand img{width:109px;height:80px;margin-top:-2px}
+.word{font:420 59px/1 var(--serif);letter-spacing:-.012em;color:var(--ink);margin-top:-6px}
+.nav{display:flex;align-items:center;gap:36px;margin-left:auto}
+.nav a{font-size:18.3px;font-weight:450;color:#2b3242;text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.nav a:hover{color:var(--nav)}
+.nav a[aria-current=page]{color:var(--nav);border-bottom-color:var(--nav)}
+.nav .cta{margin-left:8px;display:inline-flex;align-items:center;justify-content:center;height:43px;padding:0 25px;border-radius:7px;border:0;
+  background:var(--blue);color:#fff;font-weight:500;box-shadow:0 2px 6px rgba(69,114,194,.28),0 8px 18px rgba(69,114,194,.16)}
+.nav .cta:hover{background:var(--blue-2);color:#fff}
+.nav-toggle{display:none}
+/* the site-wide nav (more links than app.html's) */
+.hd-wide .nav{gap:30px}
+.hd-wide .nav a{font-size:17.5px}
+
+/* 4. sections and text */
+.sec{padding:64px 0}
+.sec + .sec{border-top:1px solid var(--line)}
+.sec h2{font-size:28px;line-height:1.2}
+.sec p + p{margin-top:12px}
+.sec .lede{font-size:18px;margin-top:12px;color:#30384a;max-width:640px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px 56px;align-items:start}
+.note{margin-top:20px;padding:16px 18px;border-radius:10px;background:#fff6e8;border:1px solid #f0d9b5;color:#4a3410;font-size:16px}
+.tagline{font-size:15px;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.small{font-size:14px;color:var(--muted)}
+.steps-card{padding:24px 26px}
+.steps{margin:0 0 14px;padding-left:22px;display:grid;gap:8px}
+.ticks{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.ticks li{position:relative;padding-left:32px;font-size:17px}
+.ticks li::before{content:"";position:absolute;left:0;top:3px;width:20px;height:20px;border-radius:50%;background:#e7ebf2;box-shadow:inset 0 0 0 1.5px #8b97ad}
+
+/* page head: one headline per page, serif like the wordmark */
+.head{padding:64px 0 52px}
+.head h1{font:500 clamp(40px,5vw,62px)/1.04 var(--serif);letter-spacing:-.02em;max-width:15ch}
+.head .lede{margin-top:18px;font-size:19.5px;line-height:1.5;color:#30384a;max-width:620px}
+.head .btns{margin-top:26px}
+/* section folio: a small mono number and name, sentence case (not an uppercase eyebrow) */
+.folio{font:500 13.5px/1.3 var(--mono);color:var(--muted);margin-bottom:10px}
+.folio b{color:var(--nav);font-weight:600}
+.prose{max-width:680px}
+.prose h3{font-size:20px;margin:30px 0 8px}
+.prose p + p{margin-top:12px}
+.prose ul{margin:12px 0 0;padding-left:22px;display:grid;gap:6px}
+.sec .prose + .prose{margin-top:24px}
+
+/* 5. status tags: every claim and product state carries one */
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:6px;background:#fdebd9;color:#7a3e0c}
+.tag.soft{background:#e9eef6;color:#2f3a55}
+.tag.ok{background:var(--ok-bg);color:#1c6a3d}
+.tag.bad{background:var(--bad-bg);color:#962019}
+/* the slip: one honest status line with its tag */
+.slip{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:10px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);max-width:560px;font-size:15.5px}
+.slip .tag{flex:none;margin-top:1px}
+
+/* 6. actions */
+.btn{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:7px;border:1px solid #c9cfd9;background:#fff;color:#1f2638;
+  font:500 14.5px/1 var(--sans);cursor:pointer;white-space:nowrap}
+.btn svg{width:16px;height:16px}
+.btn:hover:not(:disabled){border-color:#9aa6ba;background:#f8f9fb}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover:not(:disabled){background:var(--blue-2);border-color:var(--blue-2)}
+.btn:disabled{opacity:.55;cursor:default}
+a.btn{text-decoration:none}
+.btn.big{height:46px;padding:0 20px;font-size:16px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.go{font-weight:600;color:var(--nav)}
+
+/* 7. lists that are not card grids */
+/* rows: hairline-separated entries, title then text */
+.rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.rows > li{padding:18px 0;border-bottom:1px solid var(--line)}
+.rows h3{font-size:18.5px;line-height:1.3}
+.rows h3 a{color:inherit;text-decoration-color:rgba(58,95,168,.4)}
+.rows h3 a:hover{color:var(--nav)}
+.rows p{margin-top:6px;color:#30384a}
+.rows .tag{margin-bottom:6px}
+/* ledger: real numbers with dot leaders, in place of a stat row */
+.ledger{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ledger li{display:grid;grid-template-columns:minmax(0,auto) minmax(24px,1fr) auto;gap:10px;align-items:baseline}
+.ledger li::after{content:"";grid-column:2;grid-row:1;border-bottom:1.5px dotted #a8b0bf;transform:translateY(-4px)}
+.ledger .k{grid-column:1;grid-row:1}
+.ledger .v{grid-column:3;grid-row:1;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;text-align:right}
+.ledger small{display:block;grid-column:1/-1;color:var(--muted);font-size:13.5px;margin-top:-6px}
+
+/* 8. tables */
+.tbl-wrap{margin-top:22px;overflow-x:auto}
+table.tbl{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border-radius:12px;box-shadow:var(--sh);overflow:hidden}
+.tbl th,.tbl td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid #ebedf1}
+.tbl thead th{font-size:13.5px;font-weight:600;color:var(--muted);background:#fafaf9}
+.tbl tbody th{color:var(--ink);font-weight:650;white-space:nowrap}
+.tbl tr:last-child > *{border-bottom:0}
+.tbl .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* 9. source lines: every result names where it came from */
+.src{margin-top:10px;font:12.5px/1.45 var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.src a{color:inherit}
+
+/* 10. living background (opt in with <body class="scene">): canvas#bg + .bg-fallback + .veil */
+.scene #bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;pointer-events:none}
+.scene .bg-fallback{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(60vmax 60vmax at 72% 28%,rgba(69,114,194,.10),transparent 62%),var(--bg)}
+.scene .veil{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(90deg,rgba(245,243,240,.93) 0%,rgba(245,243,240,.78) 52%,rgba(245,243,240,.32) 100%)}
+.has-webgl .scene .bg-fallback{display:none}
+.scene .hd,.scene main,.scene .ft{position:relative;z-index:2}
+.scene .hd{z-index:5}  /* the open phone menu must sit above main */
+.scene .sec{background:rgba(245,243,240,.82)}
+.scene .sec.clear{background:transparent}
+
+/* 11. footer */
+.ft{border-top:1px solid var(--line);padding:30px 0 40px;font-size:15px;color:var(--muted)}
+.ft .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px 28px;align-items:center}
+.ft b{color:var(--ink)}
+.ft ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 22px}
+.ft a{color:#2f3a55;text-decoration:none}.ft a:hover{text-decoration:underline}
+.ft a[aria-current=page]{color:var(--nav);font-weight:600}
+.scene .ft{background:var(--bg)}
+
+/* 12. breakpoints */
+@media (max-width:1240px){
+  :root{--pad:32px}
+}
+/* the wide nav folds into the menu earlier than app.html's short one */
+@media (max-width:1180px){
+  .hd-wide .hd-in{height:96px;gap:12px}
+  .hd-wide .brand img{width:82px;height:60px}.hd-wide .word{font-size:46px;margin-top:-4px}
+  .hd-wide .nav-toggle{display:inline-flex;margin-left:auto;height:40px;align-items:center;padding:0 14px;border-radius:8px;border:1px solid #c9cfd9;background:#fff;font:500 15px/1 var(--sans);color:var(--ink)}
+  .hd-wide .nav{display:none;position:absolute;left:0;right:0;top:96px;z-index:10;flex-direction:column;align-items:stretch;gap:0;background:#fbfaf8;border-bottom:1px solid var(--line);padding:6px var(--pad) 16px;box-shadow:0 12px 24px rgba(18,34,48,.08)}
+  .nav-open .hd-wide .nav{display:flex}
+  .hd-wide .nav a{padding:12px 0;border-bottom:1px solid var(--line);font-size:17px}
+  .hd-wide .nav a[aria-current=page]{border-bottom-color:var(--line)}
+  .hd-wide .nav .cta{margin:14px 0 0;justify-content:center}
+  .hd-wide{position:relative}
+}
+@media (max-width:860px){
+  :root{--pad:18px}
+  .hd-in{height:72px;gap:12px}
+  .brand{gap:7px}.brand img{width:55px;height:40px}.word{font-size:34px;margin-top:-3px}
+  .nav-toggle{display:inline-flex;margin-left:auto;height:40px;align-items:center;padding:0 14px;border-radius:8px;border:1px solid #c9cfd9;background:#fff;font:500 15px/1 var(--sans);color:var(--ink)}
+  .nav{display:none;position:absolute;left:0;right:0;top:72px;z-index:10;flex-direction:column;align-items:stretch;gap:0;background:#fbfaf8;border-bottom:1px solid var(--line);padding:6px var(--pad) 16px;box-shadow:0 12px 24px rgba(18,34,48,.08)}
+  .nav-open .nav{display:flex}
+  .nav a{padding:12px 0;border-bottom:1px solid var(--line);font-size:17px}
+  .nav a[aria-current=page]{border-bottom-color:var(--line)}
+  .nav .cta{margin:14px 0 0;justify-content:center}
+  .hd{position:relative}
+  .hd-wide .hd-in{height:72px}.hd-wide .nav{top:72px}
+  .hd-wide .brand img{width:55px;height:40px}.hd-wide .word{font-size:34px;margin-top:-3px}
+  .sec{padding:44px 0}
+  .sec h2{font-size:23px}
+  .two{grid-template-columns:minmax(0,1fr)}
+  .head{padding:40px 0 36px}
+  .head .lede{font-size:17.5px}
+  .scene .veil{background:linear-gradient(180deg,rgba(245,243,240,.7) 0%,rgba(245,243,240,.9) 60%)}
+  .ledger li{grid-template-columns:minmax(0,1fr) auto}
+  .ledger li::after{display:none}
+  .ledger .v{grid-column:2}
+  /* tables become stacked blocks on a phone */
+  .tbl-wrap{overflow:visible}
+  table.tbl.stack,.tbl.stack tbody,.tbl.stack tr,.tbl.stack th,.tbl.stack td{display:block;width:100%}
+  .tbl.stack thead{display:none}
+  .tbl.stack tr{border-bottom:1px solid #dfe2e7;padding:10px 0}
+  .tbl.stack tr:last-child{border-bottom:0}
+  .tbl.stack th,.tbl.stack td{border:0;padding:3px 14px}
+  .tbl.stack td[data-h]::before{content:attr(data-h) ": ";font-weight:600;color:var(--muted)}
+  .tbl.stack tbody th{white-space:normal}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important}
+}

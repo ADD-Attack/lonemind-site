@@ -1,4 +1,6 @@
-// Living background, colour direction A "Daylight" (main page only; js/bg.js is unchanged for the other pages).
+// Living background, colour direction A "Daylight". Used by the pages built on css/lm.css (index, sixways, stasdeq);
+// js/bg.js is unchanged for the other pages. The ground colour comes from the CSS variable --scene (css/lm.css),
+// so a restyle stays in one place; without it the original #f0f2f5 is used.
 // One blue mind inside a faint shell on a light ground; the world's dust drifts outside it.
 // School pages (data-scene="school") show nine small minds orbiting a shared bell.
 // Vendored three.js only. Reduced motion: one still frame. Hidden tab: paused.
@@ -26,11 +28,14 @@ function init() {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'low-power' });
   } catch (e) { canvas.remove(); return; }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-  renderer.setClearColor(0xf0f2f5, 1);
+  const ground = new THREE.Color(0xf0f2f5);
+  const sceneVar = getComputedStyle(document.documentElement).getPropertyValue('--scene').trim();
+  if (/^#[0-9a-f]{6}$/i.test(sceneVar)) ground.set(sceneVar);
+  renderer.setClearColor(ground, 1);
   document.documentElement.classList.add('has-webgl');
 
   const sc = new THREE.Scene();
-  sc.fog = new THREE.FogExp2(0xf0f2f5, 0.035);
+  sc.fog = new THREE.FogExp2(ground, 0.035);
   const cam = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
   cam.position.set(0, 0, 14);
 

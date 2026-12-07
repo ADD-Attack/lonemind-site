@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StasDEQ: a model that can say it isn't sure · LoneMind</title>
+<meta name="description" content="StasDEQ is LoneMind's research model: one loop that runs until it settles, with a proof that it has settled. What it does well, where it falls short, and every graded result so far.">
+<meta name="theme-color" content="#f5f3f0">
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon-daylight.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/newsreader-roman.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/lm.css?v=20261206s">
+<script src="js/config.js?v=20261206s"></script>
+<style>
+/* stasdeq.html only. Everything else comes from css/lm.css. */
+.sq h2{font:500 clamp(28px,3.2vw,40px)/1.12 var(--serif);letter-spacing:-.015em;margin:0 0 .4em}
+.sq .claim{font-size:18.5px;color:#30384a;max-width:64ch;margin:0 0 24px}
+.loop{font:500 15.5px/1.6 var(--mono);color:#e8ecf3;background:var(--screen);border-radius:12px;padding:18px 20px;margin:0;overflow-x:auto}
+.loop b{color:#9fc0f0;font-weight:500}
+.loop i{color:#8fd6a8;font-style:normal}
+.sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:stretch}
+.side{background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:22px 24px 10px;border-top:4px solid var(--blue)}
+.side.weak{border-top-color:#b8742a}
+.side h3{font:500 25px/1.2 var(--serif);margin:0 0 6px}
+.side ol{margin:0;padding:0;list-style:none;counter-reset:n}
+.side li{counter-increment:n;position:relative;padding:14px 0 14px 34px;border-top:1px solid var(--line);font-size:16px}
+.side li::before{content:counter(n);position:absolute;left:0;top:15px;font:600 13.5px/1 var(--mono);color:var(--nav)}
+.side.weak li::before{color:#8a5212}
+.side li b{display:block;color:var(--ink);font-size:17px;margin-bottom:3px}
+.side li .src{display:block;margin-top:6px}
+.next .rows .tag{margin-left:8px;vertical-align:2px}
+.tbl.res td:nth-child(3){color:#4a3410}
+.tbl .nw{white-space:nowrap}
+@media (min-width:861px){.tbl.parts thead th:nth-child(1){width:13%}.tbl.parts thead th:nth-child(2){width:38%}.tbl.res thead th:nth-child(1){width:18%}}
+@media (max-width:900px){.sides{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.side{padding:18px 16px 6px}.loop{font-size:13.5px;padding:14px}}
+</style>
+</head>
+<body class="scene" data-scene="home">
+<a class="skip" href="#main">Skip to content</a>
+<div class="bg-fallback" aria-hidden="true"></div>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+<header class="hd hd-wide">
+  <div class="hd-in">
+    <a class="brand" href="index.html" aria-label="LoneMind home"><img src="img/orb-240.webp" width="109" height="80" alt=""><span class="word">LoneMind</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navlist">Menu</button>
+    <nav class="nav" id="navlist" aria-label="Main">
+      <a href="app.html">The app</a>
+      <a href="sixways.html">Six ways</a>
+      <a href="stasdeq.html" aria-current="page">StasDEQ</a>
+      <a href="school.html">School</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="faq.html">FAQ</a>
+      <a class="cta" href="app.html">Try it now</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="head"><div class="wrap">
+  <h1>StasDEQ: a model that can say it isn't sure.</h1>
+  <p class="lede">StasDEQ is LoneMind's research model. It runs one loop until the loop settles, and it carries a proof that it has settled. When it can't prove that, it refuses instead of guessing. Here is what that buys, and what it doesn't.</p>
+  <div class="btns"><a class="btn primary" href="#sides">Strengths and weaknesses</a><a class="btn" href="sixways.html#p5">Try the bench on Six ways</a></div>
+  <div class="slip" style="margin-top:26px"><span class="tag soft">Research</span><div>Every result on this page comes from small lab models, with millions of weights, not billions. Each one names the graded LoneMind lab record it comes from.</div></div>
+</div></section>
+
+<section class="sec sq" id="what"><div class="wrap">
+  <p class="folio"><b>01</b> · What it is</p>
+  <h2>One loop, run until it stops moving.</h2>
+  <div class="two">
+    <div class="prose">
+      <p>A regular model passes your words through a fixed stack of layers once. StasDEQ has <b>one shared core</b> and runs it again and again on its own output, until the output stops changing. That resting state is the answer.</p>
+      <p>Words come in through a <b>front door</b>, which turns bytes or tokens into a nudge <b>c</b> for the loop. A <b>readout door</b> turns the settled state into an answer. The core's matrix W is built by a recipe that makes the loop tend to settle.</p>
+      <p>Every pass is checked. If one step stretches distances by a factor <b>q</b> under 1, the distance left to the resting state is at most <b>q/(1−q) × the last step's movement</b>. That bound is the certificate. If q reaches 1, the certificate fails and the model refuses.</p>
+    </div>
+    <div>
+<pre class="loop" aria-label="The StasDEQ loop and its certificate">
+<b>c</b> = front_door(text)
+repeat:
+  z ← relu((1−a)z + a(Wz + <b>c</b>))
+  W = (1−m)I − AᵀA + (B−Bᵀ)
+until  <i>q/(1−q) × last move ≤ tolerance</i>
+answer = readout_door(z)
+if q ≥ 1:  <i>refuse</i></pre>
+      <p class="small" style="margin-top:12px">The same loop and recipe as section 5 of <a href="sixways.html#p5">Six ways</a>, where you can push q past 1 and watch it refuse.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec sq" id="sides"><div class="wrap">
+  <p class="folio"><b>02</b> · Both sides</p>
+  <h2>What it does well, and where it falls short.</h2>
+  <p class="claim">Shown at the same size, five points each. Each point names its graded lab record.</p>
+  <div class="sides">
+    <div class="side">
+      <h3>Strengths</h3>
+      <ol>
+        <li><b>It can refuse instead of guessing.</b>On 300 checked sudoku puzzles it gave 0 wrong answers. It answers only through an exact checker, and it gave no answer on any of the 100 puzzles with no solution. Transformers with stop rules gave wrong boards on 83, 100 and 100 of those.<span class="src">Sudoku test, graded 6 Dec 2026.</span></li>
+        <li><b>Its settling is proven, not hoped for.</b>Under the certificate's stop rule, 0 of 101,184 settles of the fact-sheet model broke their certificate against a high-precision check, and its score held at 91.90% right.<span class="src">Fact-sheet model under the stop rule, graded 5 Dec 2026.</span></li>
+        <li><b>The front door can be swapped.</b>A loop trained on bytes, weights untouched, took new token doors and settled 2,048 of 2,048 held-out token states with 0 certificate failures. Fed tokens, it predicted text better than fed bytes, at 2.37 bits per byte against 2.69, for about half the compute.<span class="src">Token front door, graded 5 Dec 2026; token door vs byte door, graded 6 Dec 2026.</span></li>
+        <li><b>The proofs can be re-checked.</b>The general theorems are checked by the Lean proof assistant on its standard axioms. Settle and Floor numbers are computed in interval arithmetic, and runs are saved as scripts and logs.<span class="src">Six-parts programme records; seventh part (Halt), graded 4 Dec 2026.</span></li>
+        <li><b>It works as the judge inside a hybrid.</b>As the decider in LoneMind's first hybrid prototype, routing tasks to a calculator, a fact store and a code gate, it gave 0 wrong answers on 140 main items in a smoke test.<span class="src">Hybrid prototype F1, graded 6 Dec 2026.</span></li>
+      </ol>
+    </div>
+    <div class="side weak">
+      <h3>Weaknesses</h3>
+      <ol>
+        <li><b>A certificate shows settling, not truth.</b>A random, untrained front door feeding the loop nonsense certifies 2,048 of 2,048 too. On sudoku the loop came to a certified rest on a wrong board 23 times. In the hybrid, letting the decider answer for itself gave 19 certified wrong answers.<span class="src">Token front door, 5 Dec; sudoku test, 6 Dec; hybrid F1, 6 Dec 2026.</span></li>
+        <li><b>It refuses too much.</b>It refused 79 of 100 easy sudoku puzzles, which a transformer solved 100 of 100. Its refusal does not tell an impossible puzzle from a solvable one. It solved 0 of 100 extremely hard puzzles, running to the 50,000-pass cap on every one.<span class="src">Sudoku test, graded 6 Dec 2026.</span></li>
+        <li><b>Proof costs time.</b>The stop rule takes 3.1 to 4.1 times as many passes as a fixed 40. Halt, the part that says when the loop may stop, licensed safe stops only by running the exact loop on in high-precision arithmetic: about 5 minutes to 2.9 hours of computer time per puzzle.<span class="src">Stop rule, 5 Dec; seventh part (Halt), 4 Dec 2026.</span></li>
+        <li><b>It is small.</b>Everything certified so far has millions of weights, not billions. The readout door grows fastest: at a 512-number state and a real 50,000-token vocabulary it alone needs 25.6 million weights. The best fact-sheet model is rated promising, not strong.<span class="src">Token front door, 5 Dec; token door vs byte door, graded 6 Dec 2026.</span></li>
+        <li><b>What is certified is not quite what runs.</b>The certified fact-sheet model is the same weights run in 64-bit arithmetic, not the 32-bit model as deployed. In the hybrid, the 0.9 cap that the Lean proof assumes is measured in 64-bit arithmetic, not proven. The check files are internal and not yet published.<span class="src">Stop rule, 5 Dec; hybrid F1, 6 Dec 2026; six-parts records.</span></li>
+      </ol>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec sq" id="parts"><div class="wrap">
+  <p class="folio"><b>03</b> · The seven parts</p>
+  <h2>Seven things it can prove about itself.</h2>
+  <p class="claim">Parts 1 to 6 were each shown on W-3, a stasDEQ trained to forecast a toy weather flow. Part 7, Halt, was added on 4 Dec 2026 and tried on sudoku. They prove how the network behaves. None of them proves that an answer is right. The full table, with every number, is on <a href="sixways.html#p5-parts">Six ways</a>.</p>
+  <div class="tbl-wrap"><table class="tbl stack parts">
+    <thead><tr><th scope="col">Part</th><th scope="col">What it certifies</th><th scope="col">How far it has got</th></tr></thead>
+    <tbody>
+    <tr><th scope="row">1 · Settle</th><td data-h="What it certifies">The loop comes to rest, with a proven bound on how far it still is from rest.</td><td data-h="How far it has got"><span class="tag ok">Proven</span> on W-3 (q ≤ 0.6999999 on every input). <span class="tag soft">Measured</span> on the fact-sheet model: 0 of 101,184 settles broke it.</td></tr>
+    <tr><th scope="row">2 · Truth</th><td data-h="What it certifies">A bound on how far the forecast is from the exact solution of the equations it models.</td><td data-h="How far it has got">Proven on paper, evaluated in floating point with a rounding allowance. Held on all 16 W-3 test forecasts.</td></tr>
+    <tr><th scope="row">3 · Floor</th><td data-h="What it certifies">The lowest q any norm-based proof could reach.</td><td data-h="How far it has got"><span class="tag ok">Proven</span> on W-3: no norm proves q below 0.643, against 0.6999999 achieved.</td></tr>
+    <tr><th scope="row">4 · Basin</th><td data-h="What it certifies">Which rest state the loop ends in, and where it cannot yet say.</td><td data-h="How far it has got"><span class="tag ok">Proven</span> one basin on W-3. On small uncapped networks the undecided share runs from under 0.1% to 97% as width grows.</td></tr>
+    <tr><th scope="row">5 · Horizon</th><td data-h="What it certifies">How long a forecast can be trusted before it is refused.</td><td data-h="How far it has got">One step on all 16 W-3 test forecasts; refuses from step 2. Cautious: the real error stayed in bounds longer.</td></tr>
+    <tr><th scope="row">6 · Checker</th><td data-h="What it certifies">The proof can be re-checked independently.</td><td data-h="How far it has got">Lean on standard axioms, interval arithmetic, saved logs. In the hybrid, 60 of 60 code receipts matched a re-run and 7 of 7 tampered ones were caught.</td></tr>
+    <tr><th scope="row">7 · Halt</th><td data-h="What it certifies">Whether the loop may stop yet.</td><td data-h="How far it has got"><span class="tag ok">Proven</span> arithmetic, in Lean (11 theorems). <span class="tag soft">Measured</span> on sudoku: it refused all 20 early stops, good and bad alike. An audit, not a cheap stop rule.</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="sec sq" id="results"><div class="wrap">
+  <p class="folio"><b>04</b> · Results so far</p>
+  <h2>Every graded test, with its limit.</h2>
+  <p class="claim"><span class="tag soft">Measured</span> means counted in a run. <span class="tag ok">Proven</span> means a proof backs it.</p>
+  <div class="tbl-wrap"><table class="tbl stack res">
+    <thead><tr><th scope="col">Test</th><th scope="col">Result</th><th scope="col">Limit</th><th scope="col">Graded</th></tr></thead>
+    <tbody>
+    <tr><th scope="row">Sudoku, 300 checked puzzles</th><td data-h="Result"><span class="tag soft">Measured</span> 0 wrong in 300 (by construction); solved 21 of 100 easy, 0 of 100 extremely hard, no answer on 100 impossible.</td><td data-h="Limit">Refusal does not detect impossibility; small network (48 wide).</td><td data-h="Graded" class="nw">6 Dec 2026</td></tr>
+    <tr><th scope="row">Token door vs byte door</th><td data-h="Result"><span class="tag soft">Measured</span> Token door 2.37 bits per byte against 2.69; 412 million against 779 million multiply-adds per 1,000 bytes; fact sheet 91.90% against 71.01% right.</td><td data-h="Limit">The byte door as built was far smaller and trained less settled.</td><td data-h="Graded" class="nw">6 Dec 2026</td></tr>
+    <tr><th scope="row">Stop rule on the fact-sheet model</th><td data-h="Result"><span class="tag soft">Measured</span> 0 of 101,184 settles broke the certificate; score 91.77% → 91.90%.</td><td data-h="Limit">3.1 to 4.1 times the passes; 64-bit, not the deployed 32-bit.</td><td data-h="Graded" class="nw">5 Dec 2026</td></tr>
+    <tr><th scope="row">Token front door</th><td data-h="Result"><span class="tag soft">Measured</span> 2,048 of 2,048 held-out token states settled, 0 certificate failures.</td><td data-h="Limit">Random doors certify too; certificate covers settling, not meaning.</td><td data-h="Graded" class="nw">5 Dec 2026</td></tr>
+    <tr><th scope="row">Halt on sudoku</th><td data-h="Result"><span class="tag ok">Proven</span> arithmetic in Lean; licensed stops on 20 of 20 with the exact loop, proven right on 20 of 20.</td><td data-h="Limit">5 minutes to 2.9 hours of computer time each; refused every cheap early stop.</td><td data-h="Graded" class="nw">4 Dec 2026</td></tr>
+    <tr><th scope="row">Hybrid prototype F1</th><td data-h="Result"><span class="tag soft">Measured</span> 0 wrong on 140 main items; code receipts carried byte for byte, 60 of 60 matched.</td><td data-h="Limit">Smoke test, one seed, no English; trusts a poisoned store.</td><td data-h="Graded" class="nw">6 Dec 2026</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="sec sq next" id="next"><div class="wrap">
+  <p class="folio"><b>05</b> · Under way</p>
+  <h2>What is being tested now.</h2>
+  <p class="claim">None of these has a result yet. They are listed so you know what is coming, not what is known.</p>
+  <ul class="rows">
+    <li><h3>Bigger sudoku: 16×16 and 100×100 against 9×9<span class="tag">In progress</span></h3><p>Whether the loop's behaviour holds as the puzzle grows, with and without snapping its state to a grid.</p></li>
+    <li><h3>Halt across a time boundary<span class="tag">Assigned</span></h3><p>Whether a Halt-style certificate can exist when the input or the loop's own rule changes while it is settling.</p></li>
+    <li><h3>Sudoku follow-ups<span class="tag soft">Queued</span></h3><p>A preregistered retrain and re-run, and the model's uncertified answer shown beside each refusal, to count how often it refused but was right.</p></li>
+    <li><h3>A hybrid sudoku solver<span class="tag soft">Queued</span></h3><p>A settle loop for elimination, with branching, a SAT fallback and an exact checker.</p></li>
+  </ul>
+</div></section>
+</main>
+<footer class="ft">
+  <div class="wrap">
+    <p><b>LoneMind™</b> · <span data-domain=""></span> · a personal AI agent for Android, in private alpha.</p>
+    <ul><li><a href="index.html">Home</a></li><li><a href="app.html">The app</a></li><li><a href="sixways.html">Six ways</a></li><li><a href="stasdeq.html" aria-current="page">StasDEQ</a></li><li><a href="school.html">School</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="faq.html">FAQ</a></li></ul>
+  </div>
+</footer>
+<script type="module" src="js/bg-daylight.js?v=20261206s"></script>
+</body>
+</html>
