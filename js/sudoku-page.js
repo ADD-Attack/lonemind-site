@@ -275,6 +275,7 @@
     force = !!forceRun; stuckNow = false;
     running = true; setButtons(); paintAll(); localClashes(); // keep the visitor's clashing digits marked while the model runs on them
     if (!feed.children.length || !moves) resetFeed();
+    setSay('Checking the board first…', ''); // a hard board's check can take a second on a phone; the line should not still say "Press Solve"
     // Partner order (register 1205): no refusal. The starting-board check is read only to tell the visitor
     // what kind of board this is; whatever it says, the model runs (a full board simply has no move to make).
     ask({ op: 'check', board: boardString() }, function (m) {
