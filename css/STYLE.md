@@ -55,6 +55,6 @@ The reference look is the app.html makeover (register 1260). The system was take
 ## House rules the system carries
 
 - Honest status: planned is labelled planned, alpha is labelled alpha, measured is not called proven.
-- None of these: eyebrows over headlines, pill clusters, stat rows, card grids, gradient text.
+- None of these: eyebrows over headlines, pill clusters, stat rows, decorative card grids, gradient text. A grid of panels is allowed only when each panel holds a working exhibit (the sixways toys) or one distinct item with its own facts (the app's model rows); a grid of icon-and-blurb cards is not.
 - Text stays readable over the background. Sections sit on an 82% ground over the scene.
 - Pages hold no fake numbers and no borrowed proof. Every figure names its record.
