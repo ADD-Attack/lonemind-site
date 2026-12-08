@@ -205,10 +205,10 @@ if(/\/sixways\.html$/.test(location.pathname))history.replaceState(null,'',locat
       <p class="small">The certificate shows that the loop has settled. It does not show that the answer is right: a door with random, untrained weights settles and certifies just as well.</p>
     </div>
     <div class="toy">
-      <canvas data-toy="5" data-h="262" aria-label="Contraction gauge, certificate status, and distance-to-answer plot with certified bound"></canvas>
+      <canvas data-toy="5" data-h="440" aria-label="The model state pass by pass, one column per pass, settling into its final pattern; below it the contraction gauge, certificate status, and distance-to-answer plot with certified bound"></canvas>
       <div class="ctl"><button data-t="5" data-a="play">Pause</button><button data-t="5" data-a="step">Step</button><button data-t="5" data-a="reset">New input</button>
         <label>twist (size of B) <input type="range" id="s5" min="0" max="2.5" step="0.05" value="0.3"><output id="v5"></output></label></div>
-      <p class="hint">Push twist to the right until the gauge crosses 1. Watch it refuse.</p>
+      <p class="hint">Each play scrambles the state (8 numbers here; the real model has 512). Early columns change, then each number locks onto its settled value and turns green. Push twist right until the gauge crosses 1: it refuses.</p>
     </div>
   </div>
 

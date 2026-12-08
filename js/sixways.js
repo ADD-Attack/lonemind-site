@@ -92,24 +92,44 @@ toys[5]={init(){this.seed=(this.seed||3)+1;const r=rnd(this.seed);this.A0=[...Ar
  build(){const a=0.5,m=0.3,b=+$('s5').value;this.a=a;const AtA=matmul(T(this.A0),this.A0);
   this.W=[...Array(N)].map((_,i)=>[...Array(N)].map((_,j)=>(i==j?1-m:0)-AtA[i][j]+b*(this.B0[i][j]-this.B0[j][i])));
   this.M=this.W.map((r,i)=>r.map((w,j)=>a*w+(i==j?1-a:0)));this.q=opnorm(this.M);this.bkey=b;
-  this.z=new Array(N).fill(0);this.k=0;this.rows=[];let zs=this.z.slice();for(let i=0;i<3000;i++)zs=this.f(zs);this.zstar=zs},
+  this.z=new Array(N).fill(0);this.k=0;this.rows=[];this.hist=[];let zs=this.z.slice();for(let i=0;i<3000;i++)zs=this.f(zs);this.zstar=zs;
+  this.show=this.q<1&&zs.every(Number.isFinite);this.vmax=this.show?Math.max(.5,...zs):1;
+  const r=rnd(this.seed*97+(this.plays=(this.plays||0)+1));this.z=this.z.map(()=>r()*1.4*this.vmax)},
  f(z){const Mz=mv(this.M,z);return Mz.map((v,i)=>Math.max(0,v+this.a*this.c[i]))},
  step(){if(+$('s5').value!==this.bkey)this.build();if(this.k>=25)return this.build();const zn=this.f(this.z);const move=norm(zn.map((v,i)=>v-this.z[i]));this.z=zn;this.k++;
-  const dist=norm(this.z.map((v,i)=>v-this.zstar[i]));this.rows.push({move,dist,bound:this.q<1?this.q/(1-this.q)*move:null})},
+  const dist=norm(this.z.map((v,i)=>v-this.zstar[i]));this.rows.push({move,dist,bound:this.q<1?this.q/(1-this.q)*move:null});this.hist.push(this.z.slice())},
+ locked(z){return z.map((v,i)=>this.show&&Math.abs(v-this.zstar[i])<=.04*this.vmax)},
  draw(g){if(+$('s5').value!==this.bkey)this.build();$('v5').textContent=(+$('s5').value).toFixed(2);const ok=this.q<1;
+  // the state itself, pass by pass: one column per pass, one row per number
+  {const X0=190,W=354,lx=k=>X0+k*W/25,ry=i=>34+i*13,vm=this.show?this.vmax:Math.max(1,...this.hist.flat().filter(Number.isFinite).map(Math.abs)),
+   tone=v=>Number.isFinite(v)?Math.min(1,Math.max(0,v/vm)):1,lk=this.locked(this.z),nl=lk.filter(Boolean).length;
+   txt(g,'state now',14,18,C.muted,'12px');
+   g.fillStyle=C.ink;g.fillRect(X0,ry(0),W,13*N);
+   this.hist.forEach((z,k)=>{const L=this.locked(z),all=L.every(Boolean);z.forEach((v,i)=>{g.globalAlpha=(L[i]?.22:.06)+(L[i]?.78:.94)*tone(v);g.fillStyle=L[i]?C.ok:C.lamp;g.fillRect(lx(k)+.5,ry(i)+.5,W/25-1,12)});g.globalAlpha=1;
+    if(all){g.fillStyle=C.ok;g.fillRect(lx(k)+.5,ry(N)+3,W/25-1,4)}});
+   g.strokeStyle=C.faint;g.lineWidth=1;g.strokeRect(X0,ry(0),W,13*N);
+   if(this.k){g.strokeStyle=C.text;g.lineWidth=1.5;g.strokeRect(lx(this.k-1),ry(0)-2,W/25,13*N+4)}
+   const fl=(()=>{let j=this.hist.length;while(j>0&&this.locked(this.hist[j-1]).every(Boolean))j--;return j<this.hist.length?j+1:0})();
+   txt(g,'one column per pass →',X0,ry(N)+22,C.muted,'11px');
+   txt(g,!this.show?'no certified final pattern':fl?'pattern locked at pass '+fl:nl+' of 8 locked',X0,18,!this.show?C.bad:fl?C.ok:C.text,'bold 13px');
+   const bx=i=>16+i*19,base=144,bh=104;
+   this.z.forEach((v,i)=>{if(this.show){g.setLineDash([3,3]);g.strokeStyle=C.ok;g.lineWidth=1.2;g.strokeRect(bx(i),base-bh*tone(this.zstar[i])-.5,13,1);g.setLineDash([])}
+    g.fillStyle=lk[i]?C.ok:C.lamp;const h=Math.max(1.5,bh*tone(v));g.fillRect(bx(i),base-h,13,h)});
+   g.strokeStyle=C.faint;g.beginPath();g.moveTo(12,base+.5);g.lineTo(170,base+.5);g.stroke();
+   if(this.show)txt(g,'dash = settled',14,base+22,C.muted,'11px')}
+  g.save();g.translate(0,178);
   const cx=86,cy=100,R=58;g.lineWidth=12;g.strokeStyle='rgba(127,216,166,.35)';g.beginPath();g.arc(cx,cy,R,Math.PI,Math.PI*1.75);g.stroke();g.strokeStyle='rgba(255,138,122,.4)';g.beginPath();g.arc(cx,cy,R,Math.PI*1.75,0);g.stroke();
   const ang=Math.PI+Math.min(this.q,1.33)/1.33*Math.PI;g.strokeStyle=C.text;g.lineWidth=3;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+R*Math.cos(ang),cy+R*Math.sin(ang));g.stroke();dot(g,cx,cy,4,C.text);
   g.textAlign='center';txt(g,'q = '+this.q.toFixed(3),cx,cy+26,C.text,'bold 15px');g.textAlign='left';txt(g,'1.0',cx+R*Math.cos(Math.PI*1.75)+2,cy+R*Math.sin(Math.PI*1.75)-10,C.bad,'11px');
   txt(g,ok?'✓ CERTIFIED':'✗ REFUSES',14,162,ok?C.ok:C.bad,'bold 17px');
   txt(g,'pass '+this.k+(this.k>=25?' (restart)':''),14,186,C.muted,'13px');
-  this.z.forEach((v,i)=>{g.globalAlpha=0.25+0.75*Math.min(1,v);dot(g,20+i*20,212,7,C.ok)});g.globalAlpha=1;
   const X0=190,Y0=214,W=354,H=196;g.strokeStyle=C.faint;g.lineWidth=1;g.strokeRect(X0,Y0-H,W,H);
   const ly=v=>Y0-(Math.log10(Math.max(v,1e-8))+8)/9*H;const lx=k=>X0+k*W/25;
   txt(g,'distance to settled state (log)',X0+8,Y0-H+18,C.muted,'12px');
   const line=(key,col,dash)=>{g.setLineDash(dash||[]);g.strokeStyle=col;g.lineWidth=2;g.beginPath();let st=0;this.rows.forEach((r,i)=>{if(r[key]==null)return;const x=lx(i+1),y=ly(r[key]);st?g.lineTo(x,y):g.moveTo(x,y);st=1});g.stroke();g.setLineDash([])};
   if(ok&&this.rows.length){g.fillStyle='rgba(127,216,166,.12)';g.beginPath();this.rows.forEach((r,i)=>g.lineTo(lx(i+1),ly(r.bound)));for(let i=this.rows.length-1;i>=0;i--)g.lineTo(lx(i+1),Y0);g.fill();line('bound',C.ok,[5,4])}
   line('dist',C.text);
-  txt(g,ok?'solid: true distance · dashed: certified bound':'q ≥ 1: no guarantee it settles',14,Y0+28,ok?C.ok:C.bad,'12px')}};
+  txt(g,ok?'solid: true distance · dashed: certified bound':'q ≥ 1: no guarantee it settles',14,Y0+28,ok?C.ok:C.bad,'12px');g.restore()}};
 
 // 6 hybrid routing
 const KC=[C.grey,C.blue,C.lamp];
