@@ -193,6 +193,12 @@ function shiftDay(k, n) { const t = Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1,
 function realDate(k) { const t = Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10)); return !isNaN(t) && new Date(t).toISOString().slice(0, 10) === k; }
 const dayLabel = (k) => fmtDay.format(new Date(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10), 18)));   // 18:00 UTC is always the same Chicago day
 const mb = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} kB`);
+// A minute's length is its own clock: CLOSE utc_end minus OPEN utc (start/end in the list). `frames` is the camera's
+// encoded count at ~24.5 fps, a rate that drifts minute to minute, so it is never turned into seconds here
+// (order 20261206-recap6-dashboard-188s-labels: dividing it by 8 printed "188 s" on a 61 s minute).
+const PLAY_FPS = 8;                                   // playback parts per second (RECORDINGS-API: JPEG parts at 8 fps)
+const secsOf = (s) => (s.start != null && s.end != null && s.end >= s.start ? (s.end - s.start) / 1000 : null);
+const fmtSecs = (x) => `${Math.round(x)} s`;
 
 function recordings(body, { sb, relay, token }) {
   const daySel = h('select', { class: 'rec-day', 'aria-label': 'Day' });
@@ -313,7 +319,7 @@ function recordings(body, { sb, relay, token }) {
         if (dated && isNaN(t)) t = Date.UTC(+L.dir.slice(0, 4), +L.dir.slice(4, 6) - 1, +L.dir.slice(6, 8), +s.seg.slice(0, 2), +s.seg.slice(2, 4), +s.seg.slice(4, 6));
         const last = i === L.segments.length - 1;
         const fresh = dated ? (L.dir === newestDir || !days) && s.mtime && Math.abs(Date.now() / 1000 - s.mtime) < 600 : true;
-        all.push({ dir: L.dir, seg: s.seg, t: dated ? t : null, n: i + 1, bytes: s.bytes || 0, frames: s.frames, end: Date.parse(s.end || '') || null,
+        all.push({ dir: L.dir, seg: s.seg, t: dated ? t : null, n: i + 1, bytes: s.bytes || 0, frames: s.frames, start: Date.parse(s.start || '') || null, end: Date.parse(s.end || '') || null,
           closed: !!s.closed, now: !s.closed && last && fresh });
       });
     }
@@ -337,7 +343,7 @@ function recordings(body, { sb, relay, token }) {
         const hk = fmtHour.format(new Date(s.t));
         if (hk !== hour) { hour = hk; list.append(h('li', { class: 'rec-hour', 'aria-hidden': 'true' }, hk)); }
       }
-      const dur = s.frames ? `${Math.round(s.frames / 8)} s` : s.end && s.t ? `${Math.round((s.end - s.t) / 1000)} s` : '';
+      const dur = secsOf(s) != null ? fmtSecs(secsOf(s)) : '';
       const label = s.t != null ? fmtTime.format(new Date(s.t)).toLowerCase() : `Minute ${s.n} · ${s.seg.replace('.264', '')}`;
       const btn = h('button', { type: 'button', class: 'rec-seg', 'data-seg': `${s.dir}/${s.seg}` },
         h('span', { class: 'rec-t' }, label),
@@ -358,9 +364,9 @@ function recordings(body, { sb, relay, token }) {
   }
   const whenOf = (s) => (s.t != null ? `${dayLabel(dayKey(new Date(s.t)))}, ${fmtTime.format(new Date(s.t)).toLowerCase()} ${zone(new Date(s.t))}` : `Undated minute ${s.n}`);
   function progress(s) {
-    const total = s.frames || null;
-    meter.style.width = total ? `${Math.min(100, (frame / total) * 100)}%` : '0%';
-    pStat.textContent = total ? `frame ${frame} of ${total}` : `frame ${frame}${s.now ? ' · following the live recording' : ''}`;
+    const total = secsOf(s), at = frame / PLAY_FPS;
+    meter.style.width = total ? `${Math.min(100, (at / total) * 100)}%` : '0%';
+    pStat.textContent = total ? `${fmtSecs(Math.min(at, total))} of ${fmtSecs(total)}` : `${fmtSecs(at)}${s.now ? ' · following the live recording' : ''}`;
   }
 
   function stopPlay(byUser) {
@@ -406,7 +412,8 @@ function recordings(body, { sb, relay, token }) {
     if (ended === null) { setP('error', `The connection closed after ${frame} frame${frame === 1 ? '' : 's'}, before the end of this minute.`); return; }
     if (ended === 0) { setP('error', 'This minute could not be played: the camera relay sent no pictures for it.', ''); return; }
     meter.style.width = '100%';
-    setP('ended', `Finished: ${ended} frames (about ${Math.round(ended / 8)} s).`, `frame ${ended} of ${ended}`);
+    const len = secsOf(s) ?? ended / PLAY_FPS;
+    setP('ended', `Finished: ${fmtSecs(len)} played.`, `${fmtSecs(len)} of ${fmtSecs(len)}`);
     if (autoIn.checked) playNext(s);
   }
   async function playNext(s) {
