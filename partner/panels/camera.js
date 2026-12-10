@@ -251,8 +251,9 @@ const CAM_FPS = 25;               // the camera plays a segment back at 25 fps (
 const SEG_S = 60;                 // the camera starts a new segment every 60 s (lmcamd -S default)
 // Motion, found in the browser from the minute's own frames. Each part is shrunk to a 64x36 grey thumbnail cut into
 // an 8x6 grid of cells; a cell MOVED when at least CELL_SHARE of its pixels changed brightness by more than DIFF since
-// the part before. Something moving changes a patch of cells; lamp flicker and sensor noise change scattered pixels
-// and move no cell (measured on the camera's own minutes, PROOF Bar 3). LIGHT_CELLS or more cells at once is the light
+// the part before. Something moving changes a patch of pixels, so one moved cell is enough; lamp flicker and sensor
+// noise change scattered pixels and move no cell (measured on the camera's own lamp-lit and static minutes, order
+// 20261208-producer-camera-page-fixes). LIGHT_CELLS or more cells at once is the light
 // (a lamp going on or off), and the LIGHT_SETTLE_S after it is the camera's exposure catching up, not motion.
 // Parts closer than MERGE_S join into one event. Events the relay itself reports (/v1/rec/events) replace these.
 const DIFF = 25, CELL_SHARE = 0.4, LIGHT_CELLS = 24, LIGHT_SETTLE_S = 2, MERGE_S = 3;
@@ -600,9 +601,9 @@ function recordings({ sb, relay, token, gone, stage, recCanvas, pMsg, pTitle, tr
     const ev = eventsOf(m.s) || [], T = total();
     const relayHas = !!relayEv.get(m.s.dir);
     for (const e of ev) {
-      if (T > 0) marks.append(h('span', { class: `rec-mark rec-ev-${e.kind}`, style: `left:${Math.min(100, (e.at / T) * 100)}%;width:${Math.max(0.8, (e.len / T) * 100)}%` }));
+      if (T > 0) marks.append(h('span', { class: `rec-mark rec-ev-${e.kind}`, 'data-src': e.src, style: `left:${Math.min(100, (e.at / T) * 100)}%;width:${Math.max(0.8, (e.len / T) * 100)}%` }));
       const t = m.s.start != null ? fmtTime.format(new Date(m.s.start + e.at * m.k * 1000)).toLowerCase() : clock(e.at * m.k);
-      const b = h('button', { type: 'button', class: `rec-ev rec-ev-${e.kind}` }, h('span', { class: 'rec-ev-k' }, e.kind), h('span', { class: 'rec-ev-t' }, t));
+      const b = h('button', { type: 'button', class: `rec-ev rec-ev-${e.kind}`, 'data-src': e.src }, h('span', { class: 'rec-ev-k' }, e.kind), h('span', { class: 'rec-ev-t' }, t));
       b.addEventListener('click', () => { seek(Math.max(0, e.at - 1)); m.playing = true; lastNow = 0; paint(); schedule(); });
       evRow.append(b);
     }
@@ -709,7 +710,7 @@ function recordings({ sb, relay, token, gone, stage, recCanvas, pMsg, pTitle, tr
   function drawEventsMarksOnly() {
     if (!m) return;
     const T = total(); marks.textContent = '';
-    for (const e of eventsOf(m.s) || []) marks.append(h('span', { class: `rec-mark rec-ev-${e.kind}`, style: `left:${Math.min(100, (e.at / T) * 100)}%;width:${Math.max(0.8, (e.len / T) * 100)}%` }));
+    for (const e of eventsOf(m.s) || []) marks.append(h('span', { class: `rec-mark rec-ev-${e.kind}`, 'data-src': e.src, style: `left:${Math.min(100, (e.at / T) * 100)}%;width:${Math.max(0.8, (e.len / T) * 100)}%` }));
   }
 
   function nextOf(s) { return segs.filter((x) => (s.t != null ? x.t != null && x.t > s.t : x.dir === s.dir && x.n > s.n)).pop() || null; }   // segs are newest first
