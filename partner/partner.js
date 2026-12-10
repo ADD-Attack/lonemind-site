@@ -5,7 +5,9 @@ import { h, ago } from './panels/_dom.js';
 
 const cfg = window.PARTNER_CONFIG;
 const tabs = cfg.tabs || [{ id: 'all', title: 'All', panels: cfg.panels }];
-let activeTab = (location.hash || '').slice(1);
+// The address is #<tab>, or #<tab>/<the panel's own state> (camera: #camera/recordings/...), so a reload comes back to it.
+const hashSub = (location.hash || '').slice(1).split('/');
+let activeTab = hashSub[0];
 if (!tabs.some((t) => t.id === activeTab)) activeTab = tabs[0].id;
 
 // EARLY START (network only, nothing is drawn). The Supabase library takes three rounds of module
@@ -43,7 +45,7 @@ for (const id of tabs.find((t) => t.id === activeTab).panels) {
         .then(async (r) => { if (!r.ok) throw new Error('early ' + r.status); const a = await r.json(); return { data: a[0] || null, error: null }; });
       q.catch(() => {});
       early.rows.set(host, q);
-    } else if (id === 'camera' && cfg.camera && cfg.camera.relayUrl && !early.cam) {
+    } else if (id === 'camera' && cfg.camera && cfg.camera.relayUrl && !early.cam && hashSub[1] !== 'recordings') {   // reload in Recordings: no live stream
       const relay = cfg.camera.relayUrl.replace(/\/$/, '');
       const ctl = new AbortController(); early.ctl.signal.addEventListener('abort', () => ctl.abort());
       early.cam = { token: early.token, ctl, res: fetch(`${relay}/v1/stream`, { headers: { Authorization: `Bearer ${early.token}` }, signal: ctl.signal, cache: 'no-store' }) };
