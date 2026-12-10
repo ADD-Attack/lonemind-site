@@ -172,7 +172,7 @@ table.grid { min-width: 520px; } table.grid td.tid { word-break: normal; overflo
 .rec-seek-track { position: absolute; left: 0; right: 0; top: 13px; height: 6px; background: var(--line); border-radius: 3px; }
 .rec-seek-buf > span { position: absolute; top: 0; bottom: 0; background: rgba(233, 236, 239, .3); border-radius: 3px; }
 .rec-seek-played { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--accent); border-radius: 3px; }
-.rec-seek-marks > span { position: absolute; top: -5px; height: 16px; min-width: 3px; border-radius: 2px; opacity: .9; pointer-events: none; }
+.rec-seek-marks > span { position: absolute; top: -5px; height: 16px; min-width: 4px; border-radius: 2px; box-shadow: 0 0 0 2px var(--ink); pointer-events: none; }
 .rec-seek-thumb { position: absolute; top: 9px; left: 0; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 3px rgba(13, 16, 20, .8); pointer-events: none; }
 .rec-seek-tip { position: absolute; bottom: 100%; transform: translateX(-50%); padding: 2px 6px; font: 11px var(--mono); color: var(--text); background: var(--ink); border: 1px solid var(--line); border-radius: 4px; pointer-events: none; white-space: nowrap; }
 .rec-time { flex: none; min-width: 10ch; text-align: right; font: 12px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -180,7 +180,7 @@ table.grid { min-width: 520px; } table.grid td.tid { word-break: normal; overflo
 .rec-mark, .rec-ev .rec-ev-k::before { background: var(--ok); }
 .rec-mark.rec-ev-motion, .rec-ev.rec-ev-motion .rec-ev-k::before { background: var(--info); }
 .rec-mark.rec-ev-person, .rec-ev.rec-ev-person .rec-ev-k::before { background: var(--bad); }
-.rec-mark.rec-ev-light, .rec-ev.rec-ev-light .rec-ev-k::before { background: var(--accent); }
+.rec-mark.rec-ev-light, .rec-ev.rec-ev-light .rec-ev-k::before { background: var(--text); }
 .rec-evs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
 .rec-evs:empty { display: none; }
 .rec-ev { display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px; background: var(--ink); color: var(--text); border: 1px solid var(--line); border-radius: 6px; font: 500 13px var(--sans); }
@@ -216,7 +216,7 @@ table.grid { min-width: 520px; } table.grid td.tid { word-break: normal; overflo
 .rec-open { color: var(--muted); border: 1px solid var(--line); }
 .rec-evtag { font: 600 10px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--info); }
 .rec-evtag.rec-ev-person { color: var(--bad); }
-.rec-evtag.rec-ev-light { color: var(--accent); }
+.rec-evtag.rec-ev-light { color: var(--text); }
 @keyframes rec-blink { to { visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .rec-now::before { animation: none; } }
 .rec-autol { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; color: var(--muted); }

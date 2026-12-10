@@ -249,12 +249,13 @@ const clock = (x) => { x = Math.max(0, Math.round(x)); return `${Math.floor(x / 
 const PLAY_FPS = 8;
 const CAM_FPS = 25;               // the camera plays a segment back at 25 fps (firmware playback.c FPS)
 const SEG_S = 60;                 // the camera starts a new segment every 60 s (lmcamd -S default)
-// Motion, found in the browser from the minute's own frames: share of a 64x36 grey thumbnail whose brightness moved
-// by more than DIFF between two consecutive parts. Above MOTION_AT the part counts as motion; parts closer than
-// MERGE_S join into one event. A change over LIGHT_AT or more of the picture at once is the light, not something
-// moving: the camera switching day/night colour, or a lamp going on or off. Events the relay itself reports
-// (/v1/rec/events) replace these when it has them.
-const DIFF = 25, MOTION_AT = 0.01, LIGHT_AT = 0.4, MERGE_S = 2;
+// Motion, found in the browser from the minute's own frames. Each part is shrunk to a 64x36 grey thumbnail cut into
+// an 8x6 grid of cells; a cell MOVED when at least CELL_SHARE of its pixels changed brightness by more than DIFF since
+// the part before. Something moving changes a patch of cells; lamp flicker and sensor noise change scattered pixels
+// and move no cell (measured on the camera's own minutes, PROOF Bar 3). LIGHT_CELLS or more cells at once is the light
+// (a lamp going on or off), and the LIGHT_SETTLE_S after it is the camera's exposure catching up, not motion.
+// Parts closer than MERGE_S join into one event. Events the relay itself reports (/v1/rec/events) replace these.
+const DIFF = 25, CELL_SHARE = 0.4, LIGHT_CELLS = 24, LIGHT_SETTLE_S = 2, MERGE_S = 3;
 
 function recordings({ sb, relay, token, gone, stage, recCanvas, pMsg, pTitle, transport, evRow, rail, fsTarget, start }) {
   const daySel = h('select', { class: 'rec-day', 'aria-label': 'Day' });
@@ -563,23 +564,30 @@ function recordings({ sb, relay, token, gone, stage, recCanvas, pMsg, pTitle, tr
   function sense(mm, i, blob) {
     senseQ = senseQ.then(async () => {
       if (mm !== m) return;
-      let bmp; try { bmp = await createImageBitmap(blob, { resizeWidth: 64, resizeHeight: 36, resizeQuality: 'low' }); } catch { return; }
+      let bmp; try { bmp = await createImageBitmap(blob, { resizeWidth: 64, resizeHeight: 36, resizeQuality: 'high' }); } catch { return; }
       sctx.drawImage(bmp, 0, 0, 64, 36); bmp.close();
       const d = sctx.getImageData(0, 0, 64, 36).data, L = new Uint8Array(64 * 36);
       for (let p = 0, q = 0; q < L.length; p += 4, q++) L[q] = (d[p] * 77 + d[p + 1] * 150 + d[p + 2] * 29) >> 8;
       if (mm.prevL && mm.prevI === i - 1) {
-        let c = 0; for (let q = 0; q < L.length; q++) if (Math.abs(L[q] - mm.prevL[q]) > DIFF) c++;
-        mm.score[i] = c / L.length;
-        if (mm.score[i] >= MOTION_AT) { mm.events = group(mm.score); if (!relayEv.get(mm.s.dir)) drawEvents(); }
+        let cells = 0;
+        for (let cy = 0; cy < 6; cy++) for (let cx = 0; cx < 8; cx++) {
+          let c = 0;
+          for (let y = cy * 6; y < cy * 6 + 6; y++) for (let x = cx * 8; x < cx * 8 + 8; x++) if (Math.abs(L[y * 64 + x] - mm.prevL[y * 64 + x]) > DIFF) c++;
+          if (c >= CELL_SHARE * 48) cells++;
+        }
+        mm.score[i] = cells;
+        if (cells > 0) { mm.events = group(mm.score); if (!relayEv.get(mm.s.dir)) drawEvents(); }
       }
       mm.prevL = L; mm.prevI = i;
     });
   }
   function group(score) {
-    const ev = [], last = {};
+    const ev = [], last = {}; let lightAt = -1e9;
     for (let i = 0; i < score.length; i++) {
-      if (!(score[i] >= MOTION_AT)) continue;
-      const kind = score[i] >= LIGHT_AT ? 'light' : 'motion', at = (i - 1) / PLAY_FPS, e = last[kind];
+      if (!(score[i] > 0)) continue;
+      const at = (i - 1) / PLAY_FPS;
+      if (score[i] >= LIGHT_CELLS) lightAt = at;
+      const kind = at - lightAt <= LIGHT_SETTLE_S ? 'light' : 'motion', e = last[kind];
       if (e && at - (e.at + e.len) <= MERGE_S) e.len = Math.max(e.len, i / PLAY_FPS - e.at);
       else ev.push(last[kind] = { at: Math.max(0, at), len: 1 / PLAY_FPS, kind, src: 'page' });
     }
