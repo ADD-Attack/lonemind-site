@@ -180,6 +180,7 @@ table.grid { min-width: 520px; } table.grid td.tid { word-break: normal; overflo
 .rec-mark, .rec-ev .rec-ev-k::before { background: var(--ok); }
 .rec-mark.rec-ev-motion, .rec-ev.rec-ev-motion .rec-ev-k::before { background: var(--info); }
 .rec-mark.rec-ev-person, .rec-ev.rec-ev-person .rec-ev-k::before { background: var(--bad); }
+.rec-mark.rec-ev-light, .rec-ev.rec-ev-light .rec-ev-k::before { background: var(--accent); }
 .rec-evs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
 .rec-evs:empty { display: none; }
 .rec-ev { display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px; background: var(--ink); color: var(--text); border: 1px solid var(--line); border-radius: 6px; font: 500 13px var(--sans); }
@@ -215,6 +216,7 @@ table.grid { min-width: 520px; } table.grid td.tid { word-break: normal; overflo
 .rec-open { color: var(--muted); border: 1px solid var(--line); }
 .rec-evtag { font: 600 10px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--info); }
 .rec-evtag.rec-ev-person { color: var(--bad); }
+.rec-evtag.rec-ev-light { color: var(--accent); }
 @keyframes rec-blink { to { visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .rec-now::before { animation: none; } }
 .rec-autol { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; color: var(--muted); }

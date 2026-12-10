@@ -251,8 +251,10 @@ const CAM_FPS = 25;               // the camera plays a segment back at 25 fps (
 const SEG_S = 60;                 // the camera starts a new segment every 60 s (lmcamd -S default)
 // Motion, found in the browser from the minute's own frames: share of a 64x36 grey thumbnail whose brightness moved
 // by more than DIFF between two consecutive parts. Above MOTION_AT the part counts as motion; parts closer than
-// MERGE_S join into one event. Events the relay itself reports (/v1/rec/events) replace these when it has them.
-const DIFF = 25, MOTION_AT = 0.01, MERGE_S = 2;
+// MERGE_S join into one event. A change over LIGHT_AT or more of the picture at once is the light, not something
+// moving: the camera switching day/night colour, or a lamp going on or off. Events the relay itself reports
+// (/v1/rec/events) replace these when it has them.
+const DIFF = 25, MOTION_AT = 0.01, LIGHT_AT = 0.4, MERGE_S = 2;
 
 function recordings({ sb, relay, token, gone, stage, recCanvas, pMsg, pTitle, transport, evRow, rail, fsTarget, start }) {
   const daySel = h('select', { class: 'rec-day', 'aria-label': 'Day' });
@@ -574,14 +576,14 @@ function recordings({ sb, relay, token, gone, stage, recCanvas, pMsg, pTitle, tr
     });
   }
   function group(score) {
-    const ev = [];
+    const ev = [], last = {};
     for (let i = 0; i < score.length; i++) {
       if (!(score[i] >= MOTION_AT)) continue;
-      const at = (i - 1) / PLAY_FPS, e = ev[ev.length - 1];
+      const kind = score[i] >= LIGHT_AT ? 'light' : 'motion', at = (i - 1) / PLAY_FPS, e = last[kind];
       if (e && at - (e.at + e.len) <= MERGE_S) e.len = Math.max(e.len, i / PLAY_FPS - e.at);
-      else ev.push({ at: Math.max(0, at), len: 1 / PLAY_FPS, kind: 'motion', src: 'page' });
+      else ev.push(last[kind] = { at: Math.max(0, at), len: 1 / PLAY_FPS, kind, src: 'page' });
     }
-    return ev;
+    return ev.sort((a, b) => a.at - b.at);
   }
 
   function drawEvents() {
@@ -596,7 +598,7 @@ function recordings({ sb, relay, token, gone, stage, recCanvas, pMsg, pTitle, tr
       b.addEventListener('click', () => { seek(Math.max(0, e.at - 1)); m.playing = true; lastNow = 0; paint(); schedule(); });
       evRow.append(b);
     }
-    if (!ev.length && (relayHas || m.scanned)) evRow.append(h('span', { class: 'rec-ev-none' }, 'No motion in this minute.'));
+    if (!ev.length && (relayHas || m.scanned)) evRow.append(h('span', { class: 'rec-ev-none' }, 'Nothing moved in this minute.'));
   }
 
   function refreshMinute(s) {                              // the list was re-read: a growing minute may have closed
