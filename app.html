@@ -16,7 +16,7 @@
 <link rel="preload" href="fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/newsreader-roman.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/lm.css?v=20261207a">
-<link rel="stylesheet" href="css/app.css?v=20261207a">
+<link rel="stylesheet" href="css/app.css?v=20261211a">
 <script src="js/config.js?v=20261206n"></script>
 </head>
 <body>
@@ -130,6 +130,15 @@
       <div class="dl" id="download" role="group" aria-labelledby="dl-h">
         <p class="dl-h" id="dl-h">Download</p>
         <!-- order 20261206-partner-lonemind-web-remove-ai-markings (members 1300, 1301): each button gets the real address of record when one exists. Neither exists today, so they stay disabled; no placeholder URLs. -->
+        <!-- order 20261207-partner-lonemind-site-fixes-bundle (register 1337): Lonemind Web, live at /web/, listed here as what it is: a browser app, nothing to download. -->
+        <div class="dl-row">
+          <a class="store store-web" href="/web/">
+            <svg viewBox="0 0 28 28" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="22" height="18" rx="2.6"/><path d="M3 10h22"/><path d="M6.6 7.5h.01M9.4 7.5h.01" stroke-linecap="round" stroke-width="2.2"/></g></svg>
+            <span class="st-t"><small>Open in your browser</small><b>Lonemind Web</b></span>
+            <span class="st-s">Nothing to install</span>
+          </a>
+        </div>
+        <p class="note web-note"><b>Lonemind Web runs in the browser.</b> Open the page, sign in, and use it there: nothing is downloaded or installed.</p>
         <div class="dl-row">
           <button class="store" type="button" disabled aria-describedby="dl-why">
             <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M8.5 5.6v16.8c0 .9 1 1.5 1.8 1l14-8.4a1.15 1.15 0 0 0 0-2L10.3 4.6c-.8-.5-1.8.1-1.8 1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
@@ -142,16 +151,16 @@
             <span class="st-s">Private alpha only</span>
           </button>
         </div>
-        <p class="note" id="dl-why"><b>Not on Google Play yet.</b> LoneMind is in private alpha on Android. There is no public download today, so these buttons do not open anything yet.</p>
+        <p class="note" id="dl-why"><b>Not on Google Play yet.</b> LoneMind is in private alpha on Android. There is no public Android download today, so these two buttons do not open anything yet.</p>
       </div>
     </div>
     <div class="panel steps-card">
       <p class="tagline"><span class="tag">Planned</span> First run: one question decides the setup</p>
-      <ol class="steps">
+      <ul class="steps">
         <li><b>Private.</b> Local models only. Your data stays on the phone.</li>
         <li><b>More power.</b> Adds cloud models when a task needs them.</li>
         <li><b>All of it.</b> The strongest models, routed per task.</li>
-      </ol>
+      </ul>
       <p class="small">The first launch will ask how you want LoneMind to run, then set its defaults to match. You can change it later in Settings.</p>
     </div>
   </div>

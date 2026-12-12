@@ -14,7 +14,8 @@
 <link rel="preload" href="../fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/newsreader-roman.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../css/lm.css?v=20261207a">
-<link rel="stylesheet" href="web2.css?v=20261207a">
+<link rel="stylesheet" href="web2.css?v=20261211a">
+<script>document.documentElement.classList.add('views')</script>
 <script src="../js/config.js?v=20261206s"></script>
 <script src="../web/config.js?v=20261206y"></script>
 </head>
@@ -34,15 +35,24 @@
 </header>
 
 <main id="main">
-  <section class="head w-head" aria-labelledby="h1"><div class="wrap">
+  <!-- order 20261207-partner-lonemind-site-fixes-bundle (register 1338): one container whose view changes in place.
+       The switch below and each view's Continue button swap the view; nothing is reached by scrolling down. Without script, all views show in order. -->
+  <nav class="views-bar" aria-label="Lonemind Web views"><div class="wrap">
+    <a href="#start" data-go="start">Start</a>
+    <a href="#app" data-go="app">Console</a>
+    <a href="#wire" data-go="wire">Where your key goes</a>
+    <a href="#status" data-go="status">What works</a>
+  </div></nav>
+  <section class="head w-head" id="start" data-view="start" aria-labelledby="h1"><div class="wrap">
     <p class="w-kind"><span class="tag soft">Working prototype</span></p>
     <h1 id="h1">Claude in your browser, on your own key.</h1>
     <p class="lede">Your key lives in your own Google Drive<span class="only-no-gcid"> (once sign-in is switched on; until then, in this tab only)</span>. This tab reads it and talks to Claude directly. LoneMind's servers only send you this page's files. They never see your key or your conversation.</p>
-    <div class="slip"><span class="tag">Status</span><div><strong class="only-no-gcid">Prototype, working today on a this-tab-only key.</strong><strong class="only-gcid">Prototype, working today.</strong> <span class="only-no-gcid">Google sign-in and the Drive key store are built and waiting for LoneMind's Google sign-in client, an owner step.</span><span class="only-gcid">Google sign-in and the Drive key store are switched on.</span> Full list below.</div></div>
+    <div class="slip"><span class="tag">Status</span><div><strong class="only-no-gcid">Prototype, working today on a this-tab-only key.</strong><strong class="only-gcid">Prototype, working today.</strong> <span class="only-no-gcid">Google sign-in and the Drive key store are built and waiting for LoneMind's Google sign-in client, an owner step.</span><span class="only-gcid">Google sign-in and the Drive key store are switched on.</span> Full list under <a href="#status" data-go="status">What works</a>.</div></div>
+    <p class="go-row"><a class="btn primary go-big" href="#app" data-go="app">Continue to the console <span aria-hidden="true">→</span></a></p>
   </div></section>
 
-  <section class="sec w-app" id="app" aria-labelledby="app-h"><div class="wrap">
-    <h2 id="app-h">Everything below runs in this tab.</h2>
+  <section class="sec w-app" id="app" data-view="app" aria-labelledby="app-h"><div class="wrap">
+    <h2 id="app-h">Everything here runs in this tab.</h2>
     <div class="console">
       <ul class="setup">
         <li class="panel">
@@ -107,9 +117,10 @@
         </form>
       </div>
     </div>
+    <p class="go-row"><a class="btn go-next" href="#wire" data-go="wire">Next: where your key goes <span aria-hidden="true">→</span></a></p>
   </div></section>
 
-  <section class="sec w-wire" aria-labelledby="s2"><div class="wrap">
+  <section class="sec w-wire" id="wire" data-view="wire" aria-labelledby="s2"><div class="wrap">
     <h2 id="s2">Your key goes to two places. Neither is LoneMind.</h2>
     <p class="lede">Live. Counted by this tab as it happens.</p>
     <div class="wire-grid">
@@ -158,9 +169,10 @@
       <p>Claude needs the key, so it goes to <strong>api.anthropic.com</strong>, sent by the official Anthropic SDK from this tab. Google keeps it in a hidden app folder in <strong>your</strong> Drive, under your account. LoneMind's site is static files on GitHub Pages: there is no LoneMind server here to receive anything.</p>
       <p>One honest caveat: any page that holds a key can be changed to misuse it. Keep a separate key for this, with a spending limit, and delete it in the Anthropic console when you are done.</p>
     </div>
+    <p class="go-row"><a class="btn go-next" href="#status" data-go="status">Next: what works <span aria-hidden="true">→</span></a></p>
   </div></section>
 
-  <section class="sec w-status" aria-labelledby="s3"><div class="wrap">
+  <section class="sec w-status" id="status" data-view="status" aria-labelledby="s3"><div class="wrap">
     <h2 id="s3">What works, what doesn't yet.</h2>
     <div class="status-cols">
       <div class="panel">
@@ -201,5 +213,6 @@
 </footer>
 
 <script type="module" src="../web/js/app.js?v=20261207a"></script>
+<script src="views.js?v=20261211a" defer></script>
 </body>
 </html>

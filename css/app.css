@@ -157,4 +157,10 @@
 .store .st-s{grid-column:1 / -1;font-size:12.5px;font-weight:600;color:#7a3e0c;background:#fdebd9;border-radius:6px;padding:2px 8px;justify-self:start}
 .store:disabled{cursor:not-allowed;background:#5b6272;border-color:#5b6272;color:#f3f4f7}
 .dl .note{margin-top:14px}
+.dl-row+.note{margin:10px 0 16px}
+/* Lonemind Web (register 1337): a live link, not a download; the pill says so in the page's go colour. */
+a.store{text-decoration:none;cursor:pointer}
+a.store:hover{background:#2a3350;border-color:#2a3350}
+a.store:focus-visible{outline:3px solid #1f2638;outline-offset:3px}
+.store-web .st-s{color:#0f5132;background:#d8f0e2}
 @media (max-width:520px){.store{flex:1 1 100%;min-width:0}}

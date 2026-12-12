@@ -158,25 +158,25 @@ function redraw(n){const o=cv[n];if(!o)return;o.g.setTransform(1,0,0,1,0,0);o.g.
 for(const n in toys){toys[n].init();run[n]=false;vis[n]=true}
 // One play = one natural pass of each toy, in steps at that toy's existing speed.
 const PLAY={1:3,2:11,31:7,32:6,33:8,34:7,35:64,4:70,5:25,6:14};
-const left={},auto={},tall={},big={},card={};
-(function(){const st=document.createElement('style');st.textContent='.sw-stage{position:relative}.sw-big{position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;padding:0;border-radius:50%;border:3px solid #090c12;background:var(--lamp);color:var(--lamp-ink);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--lamp),0 8px 26px rgba(0,0,0,.6)}.sw-big[hidden]{display:none!important}.sw-big:hover{filter:brightness(1.08)}.sw-big:focus-visible{outline:3px solid #eef1f5;outline-offset:4px}.sw-big svg{width:42px;height:42px;margin-left:6px;fill:currentColor}@media(max-width:640px){.sw-big{width:76px;height:76px;margin:-38px 0 0 -38px}.sw-big svg{width:34px;height:34px;margin-left:5px}}'+(still?'':'.ctl button[data-a=play]{display:inline-grid;justify-items:center;align-content:center}.ctl button[data-a=play]::after{content:"Pause";height:0;overflow:hidden;visibility:hidden}');document.head.appendChild(st);
- document.querySelectorAll('canvas[data-toy]').forEach(c=>{const n=c.dataset.toy,w=document.createElement('div');w.className='sw-stage';c.parentNode.insertBefore(w,c);w.appendChild(c);
-  const b=document.createElement('button');b.type='button';b.className='sw-big';b.hidden=true;b.setAttribute('aria-label','Play: '+c.getAttribute('aria-label'));b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg>';
-  b.addEventListener('click',()=>{start(n);const k=document.querySelector(`button[data-t="${n}"][data-a=play]`);if(k)k.focus({preventScroll:true})});w.appendChild(b);big[n]=b;card[n]=c.closest('.toy')})})();
-function sync(n){big[n].hidden=run[n]||!(auto[n]||still||tall[n])}
+const left={},auto={},tall={},card={};
+// Order 20261207-partner-lonemind-site-fixes-bundle (register 1336): nothing is drawn over a toy. Paused, the canvas stays
+// live (a click steps it) and the play affordance is the Play button in the toy's own control row, lit while it reads Play.
+(function(){const st=document.createElement('style');st.textContent='.ctl button[data-a=play].go{background:var(--lamp);color:var(--lamp-ink);border-color:var(--lamp);font-weight:650;box-shadow:0 0 0 3px color-mix(in srgb,var(--lamp) 28%,transparent)}.ctl button[data-a=play].go:hover{filter:brightness(1.08)}'+(still?'':'.ctl button[data-a=play]{display:inline-grid;justify-items:center;align-content:center}.ctl button[data-a=play]::after{content:"Pause";height:0;overflow:hidden;visibility:hidden}');document.head.appendChild(st);
+ document.querySelectorAll('canvas[data-toy]').forEach(c=>{card[c.dataset.toy]=c.closest('.toy')})})();
+function sync(n){const k=document.querySelector(`button[data-t="${n}"][data-a=play]`);if(k)k.classList.toggle('go',!run[n])}
 function start(n){auto[n]=true;if(n==5)toys[5].build();else toys[n].init();left[n]=PLAY[n];run[n]=true;last[n]=0;label(n);sync(n);redraw(n)}
 function resume(n){auto[n]=true;left[n]=Infinity;run[n]=true;label(n);sync(n)}
 function stop(n){run[n]=false;label(n);sync(n)}
-// Auto-play fires only when the whole card is inside the visible viewport. A card that cannot fit waits for the big button.
+// Auto-play fires only when the whole card is inside the visible viewport. A card that cannot fit waits for its Play button.
 function watch(){if(still)return;const v=window.visualViewport,L=v?v.offsetLeft:0,T=v?v.offsetTop:0,W=v?v.width:window.innerWidth,H=v?v.height:window.innerHeight;
- for(const n in toys){if(auto[n])continue;const r=card[n].getBoundingClientRect(),t=r.height>H+.5||r.width>W+.5;if(t!==!!tall[n]){tall[n]=t;sync(n)}
+ for(const n in toys){if(auto[n])continue;const r=card[n].getBoundingClientRect(),t=r.height>H+.5||r.width>W+.5;if(t!==!!tall[n])tall[n]=t;
   if(!t&&r.height>0&&r.top>=T-.5&&r.bottom<=T+H+.5&&r.left>=L-.5&&r.right<=L+W+.5)start(n)}}
 size();
 // warm start so every bench shows motion history on first view
 for(const n in toys)for(let i=0;i<(n==4?80:n==35?30:6);i++)toys[n].step();
 function label(n){const b=document.querySelector(`button[data-t="${n}"][data-a=play]`);if(!b)return;const hold=still&&run[n]&&left[n]!==Infinity;if(hold&&!b.style.width){b.style.boxSizing='border-box';b.style.width=b.getBoundingClientRect().width+'px';b.style.paddingLeft=b.style.paddingRight='0'}else if(!hold&&b.style.width){b.style.boxSizing=b.style.width=b.style.paddingLeft=b.style.paddingRight=''}b.textContent=run[n]?'Pause':'Play'}
 document.querySelectorAll('.ctl button').forEach(b=>b.addEventListener('click',()=>{const n=b.dataset.t,a=b.dataset.a;
- if(a=='play'){if(run[n])stop(n);else resume(n)}if(a=='step')toys[n].step();if(a=='reset'){toys[n].init();if(n=='5'){}if(run[n]&&left[n]!==Infinity)left[n]=PLAY[n]}redraw(n)}));
+ if(a=='play'){if(run[n])stop(n);else if(!auto[n])start(n);else resume(n)}if(a=='step')toys[n].step();if(a=='reset'){toys[n].init();if(n=='5'){}if(run[n]&&left[n]!==Infinity)left[n]=PLAY[n]}redraw(n)}));
 document.querySelectorAll('.ctl input[type=range]').forEach(s=>s.addEventListener('input',()=>redraw(s.id.slice(1))));
 document.querySelectorAll('canvas[data-toy]').forEach(c=>c.addEventListener('click',()=>{const n=c.dataset.toy;toys[n].step();redraw(n)}));
 for(const n in toys){label(n);sync(n)}
