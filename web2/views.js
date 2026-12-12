@@ -1,7 +1,7 @@
 /* /web2 views (order 20261207-partner-lonemind-site-fixes-bundle, register 1338).
-   One container, four views: start, app (the console), wire, status. A link or button with data-go="<view>",
+   One container, four views: start, app (the console), key (where your key goes), status. A link or button with data-go="<view>",
    the view bar, the header's "Open the console" link, and the browser's Back/Forward all swap the view in place.
-   The address keeps the view (#app, #wire, #status), so a reload returns to it. Hashes that are not a view
+   The address keeps the view (#app, #key, #status), so a reload returns to it. Hashes that are not a view
    (the chat's #q links) leave the view as it is. */
 (function () {
   var views = {}, names = [];
