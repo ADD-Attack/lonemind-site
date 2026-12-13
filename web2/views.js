@@ -5,11 +5,11 @@
    (the chat's #q links) leave the view as it is. */
 (function () {
   var views = {}, names = [];
-  document.querySelectorAll('[data-view]').forEach(function (el) { views[el.dataset.view] = el; names.push(el.dataset.view); });
+  document.querySelectorAll('main > section[data-view]').forEach(function (el) { views[el.dataset.view] = el; names.push(el.dataset.view); });
   var bar = document.querySelectorAll('.views-bar [data-go]');
   var cur = null;
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function fromHash() { var h = location.hash.slice(1); return views[h] ? h : (h ? null : 'start'); }
+  function fromHash() { var h = location.hash.slice(1); if (['talk','queue','board','files','folder'].includes(h)) return 'app'; return Object.hasOwn(views,h) ? h : (h ? null : 'start'); }
   function show(v, focus) {
     if (!views[v] || v === cur) return;
     names.forEach(function (n) { views[n].hidden = n !== v; });
