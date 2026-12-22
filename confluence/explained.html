@@ -44,6 +44,7 @@ kbd{font:600 11px system-ui;color:#b6f6ff;background:#25406a70;border:1px solid 
  text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 22px;
  opacity:0;transition:opacity .45s ease,transform .45s ease;pointer-events:none;backdrop-filter:blur(6px)}
 #modeCaption.on{opacity:1;transform:translate(-50%,0)}
+#modeCaption.fading{transition:opacity 1s ease,transform 1s ease}
 #modeCaption .cm{font:700 16px system-ui;letter-spacing:.14em;color:var(--cyan)}
 #modeCaption .cd{margin-top:5px;font-size:13px;line-height:1.5;color:var(--ink)}
 #explain{position:fixed;top:64px;right:16px;z-index:9;width:min(430px,calc(100vw - 32px));
@@ -773,11 +774,17 @@ paused=true;
  };
  function cat(k){return k<-0.005?'neg':(k>0.005?'pos':'zero')}
  function modeName(k){return k<-0.005?'Hyperbolic':(k>0.005?'Spherical':'Euclidean')}
- var lastText=0,lastCat=null,capTimer=null;
+ var lastText=0,lastCat=null,capTimer=null,capFadeTimer=null;
  function showCaption(c){
   capMode.textContent=CAPTIONS[c].name;capDesc.textContent=CAPTIONS[c].text;
-  caption.classList.add('on');clearTimeout(capTimer);
-  capTimer=setTimeout(function(){caption.classList.remove('on')},3000);
+  clearTimeout(capTimer);clearTimeout(capFadeTimer);
+  caption.classList.remove('fading');caption.classList.add('on');
+  /* up for 9s, then a gentle 1s fade-out (gone at 10s); a new mode
+     change replaces the caption and restarts the full timer */
+  capTimer=setTimeout(function(){
+   caption.classList.add('fading');caption.classList.remove('on');
+   capFadeTimer=setTimeout(function(){caption.classList.remove('fading')},1000);
+  },9000);
  }
  function fmtK(k){return (k>0?'+':'')+(Math.abs(k)<0.005?'0.00':k.toFixed(2)).replace('-','−')}
  function loop(now){
